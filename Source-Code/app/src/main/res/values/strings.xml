@@ -2,4 +2,7 @@
     <string name="app_name">Home Management</string>
     <string name="welcome_message">Smart Home Kitchen Waste Composting</string>
     <string name="welcome_subtitle">Manage your kitchen waste and compost at home.</string>
+    <string name="total_waste_label">Total waste logged</string>
+    <string name="entries_logged_label">Entries logged</string>
+    <string name="no_waste_entries_message">No kitchen waste logged yet. Start tracking your waste to see compost progress here.</string>
 </resources>

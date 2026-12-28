@@ -1,0 +1,132 @@
+package com.homemanagement.composting.usecase
+
+import com.homemanagement.composting.domain.repository.WasteRepository
+import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WasteUseCasesTest {
+
+    private val sampleEntries = listOf(
+        WasteEntry(
+            id = 1L,
+            wasteType = WasteType.VEGETABLE_SCRAPS,
+            weightKg = 1.25,
+            dateMillis = 1_000L
+        ),
+        WasteEntry(
+            id = 2L,
+            wasteType = WasteType.FRUIT_PEELS,
+            weightKg = 0.75,
+            dateMillis = 2_000L
+        )
+    )
+
+    @Test
+    fun `getWasteSummary aggregates count total weight and latest entry`() = runTest {
+        val repository = FakeWasteRepository(sampleEntries)
+        val useCase = GetWasteSummaryUseCase(GetWasteEntriesUseCase(repository))
+
+        val summary = useCase().first()
+
+        assertEquals(2, summary.entryCount)
+        assertEquals(2.0, summary.totalWeightKg, 0.0001)
+        assertEquals(2L, summary.latestEntry?.id)
+    }
+
+    @Test
+    fun `addWasteEntry rejects non positive weight`() = runTest {
+        val repository = FakeWasteRepository()
+        val useCase = AddWasteEntryUseCase(repository)
+
+        val result = useCase(
+            WasteEntry(
+                wasteType = WasteType.COOKED_FOOD,
+                weightKg = 0.0,
+                dateMillis = 5_000L
+            )
+        )
+
+        assertTrue(result.isFailure)
+        assertTrue(repository.addedEntries.isEmpty())
+    }
+
+    @Test
+    fun `addWasteEntry saves valid entry and emits it`() = runTest {
+        val repository = FakeWasteRepository()
+        val useCase = AddWasteEntryUseCase(repository)
+        val entry = WasteEntry(
+            wasteType = WasteType.EGG_SHELLS,
+            weightKg = 0.4,
+            dateMillis = 5_000L
+        )
+
+        val result = useCase(entry)
+
+        assertTrue(result.isSuccess)
+        assertEquals(1, repository.addedEntries.size)
+        assertNotNull(repository.observeEntries().first().firstOrNull { it.id == result.getOrNull() })
+    }
+
+    @Test
+    fun `deleteWasteEntry removes existing entry`() = runTest {
+        val repository = FakeWasteRepository(sampleEntries)
+        val useCase = DeleteWasteEntryUseCase(repository)
+
+        val result = useCase(1L)
+
+        assertTrue(result.isSuccess)
+        assertEquals(listOf(2L), repository.observeEntries().first().map { it.id })
+    }
+
+    @Test
+    fun `deleteWasteEntry rejects invalid id`() = runTest {
+        val repository = FakeWasteRepository(sampleEntries)
+        val useCase = DeleteWasteEntryUseCase(repository)
+
+        val result = useCase(0L)
+
+        assertTrue(result.isFailure)
+        assertEquals(2, repository.observeEntries().first().size)
+    }
+}
+
+private class FakeWasteRepository(
+    initialEntries: List<WasteEntry> = emptyList()
+) : WasteRepository {
+
+    private val entries = MutableStateFlow(initialEntries)
+    private var nextId = (initialEntries.maxOfOrNull { it.id } ?: 0L) + 1L
+    val addedEntries = mutableListOf<WasteEntry>()
+
+    override fun observeEntries(): Flow<List<WasteEntry>> = entries
+
+    override suspend fun getEntry(id: Long): WasteEntry? =
+        entries.value.firstOrNull { it.id == id }
+
+    override suspend fun addEntry(entry: WasteEntry): Long {
+        val newEntry = entry.copy(id = nextId++)
+        addedEntries += newEntry
+        entries.value = entries.value + newEntry
+        return newEntry.id
+    }
+
+    override suspend fun updateEntry(entry: WasteEntry) {
+        entries.value = entries.value.map { if (it.id == entry.id) entry else it }
+    }
+
+    override suspend fun deleteEntry(entry: WasteEntry) {
+        entries.value = entries.value.filterNot { it.id == entry.id }
+    }
+
+    override suspend fun deleteEntryById(id: Long) {
+        entries.value = entries.value.filterNot { it.id == id }
+    }
+}
