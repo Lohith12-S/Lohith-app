@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [195e952] - 2026-12-28 21:31:52 IST
+
+- **Progression**: `9c577c8` --> `195e952`
+- **Old Commit Hash**: `9c577c8`
+- **New Commit Hash**: `195e952`
+- **Timestamp (IST)**: `2026-12-28 21:31:52 IST`
+- **Commit Message**: `Prompt 04: Bottom navigation and functional screens`
+
+### Progression Summary
+Added Navigation Compose routes and a reusable bottom navigation bar for Home, Waste Entry, Compost Guide, Reports and Settings with state saving and restoration.
+Made Waste Entry functional with a validated waste form, Room-backed entry list, delete confirmation and snackbar feedback.
+Made Compost Guide, Reports and Settings functional with guide content, waste type breakdown reports, theme selection, notification controls and clear-data action.
+Added DataStore settings persistence, report and settings use cases, and unit tests for navigation routes, reports and preferences.
+
+### Keylogger Report
+No keylogger log file exists in setup/keylogger/Windows/logs/ for this session (only .gitkeep is present).
+The keylogger was not built or running, so no keystroke data was recorded.
+Keylogger report reflects the absence of log files, not captured input.
+
+---
+
 ## [ebbe937] - 2026-12-28 21:20:35 IST
 
 - **Progression**: `7861478` --> `ebbe937`
