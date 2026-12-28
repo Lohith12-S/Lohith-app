@@ -32,6 +32,7 @@ import com.homemanagement.composting.usecase.GetWasteReportUseCase
 import com.homemanagement.composting.usecase.GetWasteSummaryUseCase
 import com.homemanagement.composting.usecase.SetNotificationsEnabledUseCase
 import com.homemanagement.composting.usecase.SetThemeModeUseCase
+import com.homemanagement.composting.usecase.UpdateWasteEntryUseCase
 
 /**
  * Simple manual dependency container shared across the app.
@@ -73,6 +74,9 @@ class AppContainer(context: Context) {
 
     val addWasteEntryUseCase: AddWasteEntryUseCase =
         AddWasteEntryUseCase(wasteRepository)
+
+    val updateWasteEntryUseCase: UpdateWasteEntryUseCase =
+        UpdateWasteEntryUseCase(wasteRepository)
 
     val deleteWasteEntryUseCase: DeleteWasteEntryUseCase =
         DeleteWasteEntryUseCase(wasteRepository)

@@ -435,6 +435,12 @@ private fun QuickAccessSection(onNavigateToRoute: (String) -> Unit) {
             route = Routes.WASTE_ENTRY
         ),
         QuickAction(
+            titleRes = R.string.quick_history_title,
+            descriptionRes = R.string.quick_history_desc,
+            icon = AppIcons.History,
+            route = Routes.WASTE_HISTORY
+        ),
+        QuickAction(
             titleRes = R.string.quick_segregation_title,
             descriptionRes = R.string.quick_segregation_desc,
             icon = AppIcons.Category,

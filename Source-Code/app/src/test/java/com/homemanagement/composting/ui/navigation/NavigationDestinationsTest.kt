@@ -38,7 +38,8 @@ class NavigationDestinationsTest {
             Routes.SEGREGATION,
             Routes.COMPOST_SETUP,
             Routes.PROGRESS,
-            Routes.TIPS
+            Routes.TIPS,
+            Routes.WASTE_HISTORY
         )
 
         assertEquals(secondaryRoutes.size, secondaryRoutes.toSet().size)
@@ -54,6 +55,7 @@ class NavigationDestinationsTest {
     fun `dashboard quick access routes exist in app routes`() {
         val quickAccessRoutes = listOf(
             Routes.WASTE_ENTRY,
+            Routes.WASTE_HISTORY,
             Routes.SEGREGATION,
             Routes.COMPOST_SETUP,
             Routes.PROGRESS,
@@ -61,7 +63,7 @@ class NavigationDestinationsTest {
             Routes.TIPS
         )
 
-        assertEquals(6, quickAccessRoutes.toSet().size)
-        assertEquals(6, quickAccessRoutes.size)
+        assertEquals(7, quickAccessRoutes.toSet().size)
+        assertEquals(7, quickAccessRoutes.size)
     }
 }

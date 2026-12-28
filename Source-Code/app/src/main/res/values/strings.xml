@@ -32,6 +32,8 @@
     <string name="dashboard_log_first_entry">Log first waste entry</string>
     <string name="quick_waste_entry_title">Waste Entry</string>
     <string name="quick_waste_entry_desc">Log kitchen scraps</string>
+    <string name="quick_history_title">Waste History</string>
+    <string name="quick_history_desc">Search, filter, edit and delete entries</string>
     <string name="quick_segregation_title">Segregation</string>
     <string name="quick_segregation_desc">Greens, browns and what to avoid</string>
     <string name="quick_compost_setup_title">Composting Setup</string>
@@ -73,11 +75,60 @@
     <string name="save_entry">Save entry</string>
     <string name="recent_entries_title">Recent entries</string>
     <string name="no_entries_yet">No waste entries yet. Log your first kitchen scrap above.</string>
+    <string name="waste_view_history">View history</string>
     <string name="delete_entry_description">Delete waste entry</string>
     <string name="delete_entry_title">Delete entry?</string>
     <string name="delete_entry_message">This waste entry will be removed from your log.</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
+
+    <!-- Waste history screen -->
+    <string name="waste_history_title">Waste history</string>
+    <string name="waste_history_subtitle">Browse, search, filter, edit and delete every logged waste entry.</string>
+    <string name="waste_history_search_label">Search by category</string>
+    <string name="waste_history_search_placeholder">e.g. Tea leaves</string>
+    <string name="waste_history_clear_search">Clear search</string>
+    <string name="waste_history_filters_title">Search and filters</string>
+    <string name="waste_history_category_filter_title">Category</string>
+    <string name="waste_history_category_all">All categories</string>
+    <string name="waste_history_date_filter_title">Date range</string>
+    <string name="waste_history_filter_all_dates">All dates</string>
+    <string name="waste_history_filter_today">Today</string>
+    <string name="waste_history_filter_last_7_days">Last 7 days</string>
+    <string name="waste_history_filter_last_30_days">Last 30 days</string>
+    <string name="waste_history_filter_custom">Custom</string>
+    <string name="waste_history_from_date">From</string>
+    <string name="waste_history_to_date">To</string>
+    <string name="waste_history_any_date">Any date</string>
+    <string name="waste_history_pick_from_date">Select start date</string>
+    <string name="waste_history_pick_to_date">Select end date</string>
+    <string name="waste_history_sort_newest">Newest first</string>
+    <string name="waste_history_sort_oldest">Oldest first</string>
+    <string name="waste_history_sort_toggle_description">Toggle date sort order</string>
+    <plurals name="waste_history_showing_count">
+        <item quantity="one">Showing %1$d of %2$d entry</item>
+        <item quantity="other">Showing %1$d of %2$d entries</item>
+    </plurals>
+    <string name="waste_history_results_title">Entries</string>
+    <string name="waste_history_no_entries">No waste entries logged yet. Log your first kitchen scrap to build your waste history.</string>
+    <string name="waste_history_no_matches">No entries match your search or filters.</string>
+    <string name="waste_history_clear_filters">Clear filters</string>
+    <string name="waste_history_log_entry">Log a waste entry</string>
+    <string name="waste_history_edit_description">Edit waste entry</string>
+    <string name="waste_history_delete_description">Delete waste entry</string>
+    <string name="waste_history_notes_label">Notes</string>
+    <string name="waste_history_no_notes">No notes</string>
+    <string name="waste_history_quantity_format">Quantity: %1$s</string>
+    <string name="waste_history_date_format">Date: %1$s</string>
+    <string name="waste_history_method_format">Method: %1$s</string>
+    <string name="waste_history_status_format">Status: %1$s</string>
+    <string name="waste_history_notes_format">Notes: %1$s</string>
+    <string name="waste_history_delete_title">Delete waste entry?</string>
+    <string name="waste_history_delete_message">%1$s (%2$s) logged on %3$s will be permanently removed. This cannot be undone.</string>
+    <string name="waste_history_edit_title">Edit waste entry</string>
+    <string name="waste_history_save_changes">Save changes</string>
+    <string name="waste_history_status_label">Status</string>
+    <string name="waste_history_edit_date_label">Waste date</string>
 
     <!-- Segregation screen -->
     <string name="segregation_title">Waste segregation</string>

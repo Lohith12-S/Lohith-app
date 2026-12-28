@@ -277,6 +277,60 @@ class CompostUseCasesTest {
     }
 
     @Test
+    fun `dashboard recalculates automatically after waste entries are edited and deleted`() =
+        runTest {
+            val wasteRepository = DashboardFakeWasteRepository(
+                listOf(
+                    WasteEntry(
+                        id = 1L,
+                        wasteType = WasteType.TEA_LEAVES,
+                        weightKg = 1.0,
+                        dateMillis = 1_000L,
+                        status = WasteEntryStatus.COMPOSTED
+                    ),
+                    WasteEntry(
+                        id = 2L,
+                        wasteType = WasteType.DRY_LEAVES,
+                        weightKg = 2.0,
+                        dateMillis = 2_000L,
+                        status = WasteEntryStatus.LOGGED
+                    )
+                )
+            )
+            val useCase = GetDashboardDataUseCase(
+                getWasteSummary = GetWasteSummaryUseCase(wasteRepository),
+                getCompostOverview = GetCompostOverviewUseCase(FakeCompostRepository()),
+                getDailyTip = GetDailyTipUseCase()
+            )
+
+            var dashboard = useCase(today).first()
+            assertEquals(3.0, dashboard.totalKitchenWasteKg, 0.0001)
+            assertEquals(1.0, dashboard.compostedWasteKg, 0.0001)
+            assertEquals(2, dashboard.entryCount)
+            assertEquals(2L, dashboard.latestEntry?.id)
+
+            val edited = wasteRepository.getEntry(1L)!!.copy(
+                weightKg = 4.5,
+                dateMillis = 3_000L,
+                status = WasteEntryStatus.LOGGED
+            )
+            wasteRepository.updateEntry(edited)
+            dashboard = useCase(today).first()
+            assertEquals(6.5, dashboard.totalKitchenWasteKg, 0.0001)
+            assertEquals(6.5, dashboard.landfillDivertedKg, 0.0001)
+            assertEquals(0.0, dashboard.compostedWasteKg, 0.0001)
+            assertEquals(2, dashboard.entryCount)
+            assertEquals(1L, dashboard.latestEntry?.id)
+            assertEquals(4.5, dashboard.latestEntry?.weightKg ?: 0.0, 0.0001)
+
+            wasteRepository.deleteEntryById(2L)
+            dashboard = useCase(today).first()
+            assertEquals(4.5, dashboard.totalKitchenWasteKg, 0.0001)
+            assertEquals(1, dashboard.entryCount)
+            assertEquals(1L, dashboard.latestEntry?.id)
+        }
+
+    @Test
     fun `dashboard adds successfully composted entries to batch compost total`() = runTest {
         val entries = listOf(
             WasteEntry(

@@ -47,6 +47,7 @@ import com.homemanagement.composting.model.WasteEntryStatus
 import com.homemanagement.composting.model.WasteType
 import com.homemanagement.composting.ui.components.EmptyStateCard
 import com.homemanagement.composting.ui.components.buttons.AppTextButton
+import com.homemanagement.composting.ui.components.buttons.OutlinedActionButton
 import com.homemanagement.composting.ui.components.buttons.PrimaryButton
 import com.homemanagement.composting.ui.components.cards.AppCard
 import com.homemanagement.composting.ui.components.icons.AppIcon
@@ -74,6 +75,7 @@ fun WasteEntryScreen(
     onNotesChange: (String) -> Unit,
     onSaveEntry: () -> Unit,
     onDeleteEntry: (Long) -> Unit,
+    onViewHistory: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
@@ -270,6 +272,13 @@ fun WasteEntryScreen(
                     )
                 }
             }
+
+            OutlinedActionButton(
+                text = stringResource(R.string.waste_view_history),
+                onClick = onViewHistory,
+                modifier = Modifier.fillMaxWidth(),
+                icon = AppIcons.History
+            )
 
             Text(
                 text = stringResource(R.string.recent_entries_title),
@@ -572,6 +581,7 @@ private fun WasteEntryScreenPreview() {
             onNotesChange = {},
             onSaveEntry = {},
             onDeleteEntry = {},
+            onViewHistory = {},
             snackbarHostState = snackbarHostState,
             onMessageShown = {}
         )

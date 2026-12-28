@@ -149,6 +149,79 @@ class WasteUseCasesTest {
     }
 
     @Test
+    fun `updateWasteEntry saves edits trims notes and preserves creation timestamp`() = runTest {
+        val original = WasteEntry(
+            id = 7L,
+            wasteType = WasteType.VEGETABLE_SCRAPS,
+            weightKg = 0.4,
+            dateMillis = 1_000L,
+            notes = "Old note",
+            createdAtMillis = 123_456L,
+            compostingMethod = CompostingMethod.COMPOST_BIN,
+            status = WasteEntryStatus.LOGGED,
+            updatedAtMillis = 123_456L
+        )
+        val repository = FakeWasteRepository(listOf(original))
+        val useCase = UpdateWasteEntryUseCase(repository)
+
+        val result = useCase(
+            original.copy(
+                wasteType = WasteType.TEA_LEAVES,
+                weightKg = 0.75,
+                dateMillis = 2_000L,
+                notes = "  Updated note  ",
+                createdAtMillis = 999L,
+                compostingMethod = CompostingMethod.TERRACE,
+                status = WasteEntryStatus.COMPOSTED
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        val saved = repository.getEntry(7L)!!
+        assertEquals(WasteType.TEA_LEAVES, saved.wasteType)
+        assertEquals(0.75, saved.weightKg, 0.0001)
+        assertEquals(2_000L, saved.dateMillis)
+        assertEquals("Updated note", saved.notes)
+        assertEquals(CompostingMethod.TERRACE, saved.compostingMethod)
+        assertEquals(WasteEntryStatus.COMPOSTED, saved.status)
+        assertEquals(123_456L, saved.createdAtMillis)
+        assertTrue(saved.updatedAtMillis > 123_456L)
+        assertEquals("Updated note", result.getOrThrow().notes)
+    }
+
+    @Test
+    fun `updateWasteEntry rejects invalid edits and missing entries`() = runTest {
+        val original = WasteEntry(
+            id = 7L,
+            wasteType = WasteType.VEGETABLE_SCRAPS,
+            weightKg = 0.4,
+            dateMillis = 1_000L,
+            notes = "Old note",
+            createdAtMillis = 123_456L
+        )
+        val repository = FakeWasteRepository(listOf(original))
+        val useCase = UpdateWasteEntryUseCase(repository)
+
+        val invalidEdits = listOf(
+            original.copy(id = 0L),
+            original.copy(id = 999L),
+            original.copy(weightKg = 0.0),
+            original.copy(weightKg = -1.0),
+            original.copy(weightKg = Double.NaN),
+            original.copy(dateMillis = 0L),
+            original.copy(notes = "x".repeat(AddWasteEntryUseCase.MAX_NOTES_LENGTH + 1))
+        )
+
+        invalidEdits.forEach { edit ->
+            assertTrue("Expected failure for $edit", useCase(edit).isFailure)
+        }
+        val unchanged = repository.getEntry(7L)!!
+        assertEquals(0.4, unchanged.weightKg, 0.0001)
+        assertEquals("Old note", unchanged.notes)
+        assertEquals(1_000L, unchanged.dateMillis)
+    }
+
+    @Test
     fun `getWasteReport groups entries by waste type sorted by weight`() = runTest {
         val repository = FakeWasteRepository(
             sampleEntries + WasteEntry(

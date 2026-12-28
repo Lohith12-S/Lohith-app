@@ -19,6 +19,7 @@ import com.homemanagement.composting.ui.screens.SegregationScreen
 import com.homemanagement.composting.ui.screens.SettingsScreen
 import com.homemanagement.composting.ui.screens.TipsScreen
 import com.homemanagement.composting.ui.screens.WasteEntryScreen
+import com.homemanagement.composting.ui.screens.WasteHistoryScreen
 import com.homemanagement.composting.viewmodel.CompostGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostProgressViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupViewModel
@@ -28,6 +29,7 @@ import com.homemanagement.composting.viewmodel.SegregationViewModel
 import com.homemanagement.composting.viewmodel.SettingsViewModel
 import com.homemanagement.composting.viewmodel.TipsViewModel
 import com.homemanagement.composting.viewmodel.WasteEntryViewModel
+import com.homemanagement.composting.viewmodel.WasteHistoryViewModel
 
 @Composable
 fun HomeManagementNavHost(
@@ -79,8 +81,48 @@ fun HomeManagementNavHost(
                 onNotesChange = wasteEntryViewModel::onNotesChange,
                 onSaveEntry = wasteEntryViewModel::saveEntry,
                 onDeleteEntry = wasteEntryViewModel::deleteEntry,
+                onViewHistory = {
+                    navController.navigate(Routes.WASTE_HISTORY) {
+                        launchSingleTop = true
+                    }
+                },
                 snackbarHostState = snackbarHostState,
                 onMessageShown = wasteEntryViewModel::consumeMessage
+            )
+        }
+
+        composable(route = Routes.WASTE_HISTORY) {
+            val wasteHistoryViewModel: WasteHistoryViewModel = viewModel(
+                factory = WasteHistoryViewModel.factory(container)
+            )
+            val uiState by wasteHistoryViewModel.uiState.collectAsStateWithLifecycle()
+            WasteHistoryScreen(
+                uiState = uiState,
+                onSearchQueryChange = wasteHistoryViewModel::onSearchQueryChange,
+                onCategorySelected = wasteHistoryViewModel::onCategorySelected,
+                onDateFilterSelected = wasteHistoryViewModel::onDateFilterSelected,
+                onCustomStartDateSelected = wasteHistoryViewModel::onCustomStartDateSelected,
+                onCustomEndDateSelected = wasteHistoryViewModel::onCustomEndDateSelected,
+                onToggleSortOrder = wasteHistoryViewModel::toggleSortOrder,
+                onClearFilters = wasteHistoryViewModel::clearFilters,
+                onEditEntry = wasteHistoryViewModel::onEditEntry,
+                onEditDismiss = wasteHistoryViewModel::onEditDismiss,
+                onEditWasteTypeSelected = wasteHistoryViewModel::onEditWasteTypeSelected,
+                onEditQuantityChange = wasteHistoryViewModel::onEditQuantityChange,
+                onEditDateSelected = wasteHistoryViewModel::onEditDateSelected,
+                onEditCompostingMethodSelected =
+                    wasteHistoryViewModel::onEditCompostingMethodSelected,
+                onEditStatusSelected = wasteHistoryViewModel::onEditStatusSelected,
+                onEditNotesChange = wasteHistoryViewModel::onEditNotesChange,
+                onSaveEdit = wasteHistoryViewModel::saveEdit,
+                onRequestDelete = wasteHistoryViewModel::requestDelete,
+                onDismissDelete = wasteHistoryViewModel::dismissDelete,
+                onConfirmDelete = wasteHistoryViewModel::confirmDelete,
+                onLogEntry = {
+                    onNavigateToTopLevel(TopLevelDestination.WASTE_ENTRY)
+                },
+                snackbarHostState = snackbarHostState,
+                onMessageShown = wasteHistoryViewModel::consumeMessage
             )
         }
 

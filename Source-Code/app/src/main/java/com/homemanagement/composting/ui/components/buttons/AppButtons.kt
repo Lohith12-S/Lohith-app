@@ -107,7 +107,8 @@ fun AppTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    contentColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary
 ) {
     TextButton(
         onClick = onClick,
@@ -115,7 +116,7 @@ fun AppTextButton(
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.textButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
+            contentColor = contentColor,
             disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         ),
         contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm)
