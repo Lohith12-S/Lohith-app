@@ -5,4 +5,66 @@
     <string name="total_waste_label">Total waste logged</string>
     <string name="entries_logged_label">Entries logged</string>
     <string name="no_waste_entries_message">No kitchen waste logged yet. Start tracking your waste to see compost progress here.</string>
+    <string name="latest_entry_label">Latest entry</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_waste_entry">Waste Entry</string>
+    <string name="nav_compost_guide">Compost Guide</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Waste Entry screen -->
+    <string name="waste_entry_title">Log kitchen waste</string>
+    <string name="waste_entry_subtitle">Record scraps and leftovers to track how much waste you divert from the bin.</string>
+    <string name="waste_type_label">Waste type</string>
+    <string name="weight_label">Weight (kg)</string>
+    <string name="weight_placeholder">e.g. 0.5</string>
+    <string name="weight_supporting_text">Enter weight between 0.01 and 100 kg</string>
+    <string name="notes_label">Notes (optional)</string>
+    <string name="notes_placeholder">e.g. Vegetable peels from lunch</string>
+    <string name="save_entry">Save entry</string>
+    <string name="recent_entries_title">Recent entries</string>
+    <string name="no_entries_yet">No waste entries yet. Log your first kitchen scrap above.</string>
+    <string name="delete_entry_description">Delete waste entry</string>
+    <string name="delete_entry_title">Delete entry?</string>
+    <string name="delete_entry_message">This waste entry will be removed from your log.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Compost Guide screen -->
+    <string name="compost_guide_title">Composting guide</string>
+    <string name="compost_guide_subtitle">Simple steps and tips for composting kitchen waste at home.</string>
+
+    <!-- Reports screen -->
+    <string name="reports_title">Waste reports</string>
+    <string name="reports_subtitle">A quick look at the waste you have logged.</string>
+    <string name="report_total_waste">Total waste</string>
+    <string name="report_total_entries">Total entries</string>
+    <string name="report_average_weight">Average per entry</string>
+    <string name="report_breakdown_title">Breakdown by waste type</string>
+    <string name="no_report_data">Log waste entries to see your reports.</string>
+    <string name="report_entry_count">Entries: %1$d</string>
+    <string name="report_share_percent">%1$d%% of total</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Personalize the app and manage your data.</string>
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_notifications_title">Reminders</string>
+    <string name="settings_notifications_label">Compost reminders</string>
+    <string name="settings_notifications_description">Receive local reminders to turn and check your compost.</string>
+    <string name="settings_send_test_notification">Send test reminder</string>
+    <string name="settings_data_title">Data management</string>
+    <string name="settings_clear_data">Clear all waste entries</string>
+    <string name="settings_clear_data_description">Remove every logged waste entry from this device.</string>
+    <string name="clear_data_dialog_title">Clear all waste entries?</string>
+    <string name="clear_data_dialog_message">This permanently deletes all logged waste entries from your device. This cannot be undone.</string>
+    <string name="clear">Clear all</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_version_label">Home Management version 1.0.0</string>
 </resources>

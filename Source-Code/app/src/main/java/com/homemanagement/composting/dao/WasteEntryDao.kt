@@ -29,4 +29,7 @@ interface WasteEntryDao {
 
     @Query("DELETE FROM waste_entries WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM waste_entries")
+    suspend fun deleteAll()
 }

@@ -85,6 +85,9 @@ dependencies {
     // WorkManager (background jobs)
     implementation(libs.androidx.work.runtime.ktx)
 
+    // DataStore (user preferences)
+    implementation(libs.androidx.datastore.preferences)
+
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -27,12 +27,15 @@ import com.homemanagement.composting.model.WasteEntry
 import com.homemanagement.composting.model.WasteSummary
 import com.homemanagement.composting.ui.components.EmptyStateCard
 import com.homemanagement.composting.ui.components.SummaryCard
+import com.homemanagement.composting.ui.components.cards.AppCard
+import com.homemanagement.composting.ui.components.icons.AppIcon
 import com.homemanagement.composting.ui.components.icons.AppIcons
 import com.homemanagement.composting.ui.components.layout.ResponsiveContent
 import com.homemanagement.composting.ui.components.progress.AppCircularProgressIndicator
 import com.homemanagement.composting.ui.theme.ComponentSizes
 import com.homemanagement.composting.ui.theme.HomeManagementTheme
 import com.homemanagement.composting.ui.theme.Spacing
+import com.homemanagement.composting.utils.DateUtils
 import com.homemanagement.composting.utils.NumberUtils
 import com.homemanagement.composting.viewmodel.HomeUiState
 
@@ -123,7 +126,43 @@ private fun WasteSummarySection(uiState: HomeUiState) {
         }
     }
 
-    if (uiState.summary.entryCount == 0) {
+    val latestEntry = uiState.summary.latestEntry
+    if (latestEntry != null) {
+        Spacer(modifier = Modifier.height(Spacing.md))
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                AppIcon(
+                    imageVector = AppIcons.Compost,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.latest_entry_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "${latestEntry.wasteType.displayName} • " +
+                            NumberUtils.formatWeightKg(latestEntry.weightKg),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = DateUtils.formatDate(latestEntry.dateMillis),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    } else if (uiState.summary.entryCount == 0) {
         Spacer(modifier = Modifier.height(Spacing.md))
         EmptyStateCard(
             message = stringResource(R.string.no_waste_entries_message)

@@ -1,8 +1,63 @@
 package com.homemanagement.composting.ui.navigation
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.homemanagement.composting.R
+import com.homemanagement.composting.ui.components.icons.AppIcons
+
 /**
  * Central list of navigation routes used by the app's NavHost.
  */
-sealed class Screen(val route: String) {
-    data object Home : Screen("home")
+object Routes {
+    const val HOME = "home"
+    const val WASTE_ENTRY = "waste_entry"
+    const val COMPOST_GUIDE = "compost_guide"
+    const val REPORTS = "reports"
+    const val SETTINGS = "settings"
+}
+
+/**
+ * Bottom-navigation destinations with their route, labels and icons.
+ */
+enum class TopLevelDestination(
+    val route: String,
+    @StringRes val labelRes: Int,
+    @StringRes val titleRes: Int,
+    val icon: ImageVector
+) {
+    HOME(
+        route = Routes.HOME,
+        labelRes = R.string.nav_home,
+        titleRes = R.string.app_name,
+        icon = AppIcons.Home
+    ),
+    WASTE_ENTRY(
+        route = Routes.WASTE_ENTRY,
+        labelRes = R.string.nav_waste_entry,
+        titleRes = R.string.nav_waste_entry,
+        icon = AppIcons.EditNote
+    ),
+    COMPOST_GUIDE(
+        route = Routes.COMPOST_GUIDE,
+        labelRes = R.string.nav_compost_guide,
+        titleRes = R.string.nav_compost_guide,
+        icon = AppIcons.Compost
+    ),
+    REPORTS(
+        route = Routes.REPORTS,
+        labelRes = R.string.nav_reports,
+        titleRes = R.string.nav_reports,
+        icon = AppIcons.BarChart
+    ),
+    SETTINGS(
+        route = Routes.SETTINGS,
+        labelRes = R.string.nav_settings,
+        titleRes = R.string.nav_settings,
+        icon = AppIcons.Settings
+    );
+
+    companion object {
+        fun fromRoute(route: String?): TopLevelDestination =
+            entries.firstOrNull { it.route == route } ?: HOME
+    }
 }

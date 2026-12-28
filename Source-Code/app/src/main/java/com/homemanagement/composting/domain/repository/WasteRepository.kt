@@ -19,4 +19,6 @@ interface WasteRepository {
     suspend fun deleteEntry(entry: WasteEntry)
 
     suspend fun deleteEntryById(id: Long)
+
+    suspend fun clearAllEntries()
 }

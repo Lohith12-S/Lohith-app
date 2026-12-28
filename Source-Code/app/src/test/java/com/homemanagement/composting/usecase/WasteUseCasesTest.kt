@@ -96,6 +96,48 @@ class WasteUseCasesTest {
         assertTrue(result.isFailure)
         assertEquals(2, repository.observeEntries().first().size)
     }
+
+    @Test
+    fun `getWasteReport groups entries by waste type sorted by weight`() = runTest {
+        val repository = FakeWasteRepository(
+            sampleEntries + WasteEntry(
+                id = 3L,
+                wasteType = WasteType.VEGETABLE_SCRAPS,
+                weightKg = 0.75,
+                dateMillis = 3_000L
+            )
+        )
+        val useCase = GetWasteReportUseCase(GetWasteEntriesUseCase(repository))
+
+        val report = useCase().first()
+
+        assertEquals(3, report.entryCount)
+        assertEquals(2.75, report.totalWeightKg, 0.0001)
+        assertEquals(2, report.breakdown.size)
+        assertEquals(WasteType.VEGETABLE_SCRAPS, report.breakdown.first().wasteType)
+        assertEquals(2.0, report.breakdown.first().totalWeightKg, 0.0001)
+        assertEquals(2, report.breakdown.first().entryCount)
+        assertEquals(2.0 / 2.75, report.breakdown.first().shareOfTotal.toDouble(), 0.001)
+    }
+
+    @Test
+    fun `clearWasteEntries removes every entry`() = runTest {
+        val repository = FakeWasteRepository(sampleEntries)
+        val useCase = ClearWasteEntriesUseCase(repository)
+
+        val result = useCase()
+
+        assertTrue(result.isSuccess)
+        assertTrue(repository.observeEntries().first().isEmpty())
+    }
+
+    @Test
+    fun `compost guide provides useful topics`() {
+        val topics = GetCompostGuideUseCase()()
+
+        assertTrue(topics.size >= 4)
+        assertTrue(topics.all { it.title.isNotBlank() && it.tips.isNotEmpty() })
+    }
 }
 
 private class FakeWasteRepository(
@@ -128,5 +170,9 @@ private class FakeWasteRepository(
 
     override suspend fun deleteEntryById(id: Long) {
         entries.value = entries.value.filterNot { it.id == id }
+    }
+
+    override suspend fun clearAllEntries() {
+        entries.value = emptyList()
     }
 }

@@ -32,6 +32,10 @@ class WasteRepositoryImpl(
     override suspend fun deleteEntryById(id: Long) {
         wasteEntryDao.deleteById(id)
     }
+
+    override suspend fun clearAllEntries() {
+        wasteEntryDao.deleteAll()
+    }
 }
 
 private fun WasteEntryEntity.toDomain(): WasteEntry = WasteEntry(

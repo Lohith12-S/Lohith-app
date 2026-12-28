@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Compost
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
@@ -27,6 +28,7 @@ object AppIcons {
     val Recycling: ImageVector = Icons.Rounded.Recycling
     val Add: ImageVector = Icons.Rounded.Add
     val Delete: ImageVector = Icons.Rounded.Delete
+    val EditNote: ImageVector = Icons.Rounded.EditNote
     val Home: ImageVector = Icons.Rounded.Home
     val BarChart: ImageVector = Icons.Rounded.BarChart
     val Notifications: ImageVector = Icons.Rounded.Notifications
