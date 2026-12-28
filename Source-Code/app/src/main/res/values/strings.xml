@@ -54,12 +54,20 @@
     </plurals>
 
     <!-- Waste Entry screen -->
-    <string name="waste_entry_title">Log kitchen waste</string>
-    <string name="waste_entry_subtitle">Record scraps and leftovers to track how much waste you divert from the bin.</string>
-    <string name="waste_type_label">Waste type</string>
-    <string name="weight_label">Weight (kg)</string>
+    <string name="waste_entry_title">Daily waste entry</string>
+    <string name="waste_entry_subtitle">Record kitchen scraps with quantity, date and composting method to track how much waste you divert from the bin.</string>
+    <string name="waste_type_label">Waste category</string>
+    <string name="weight_label">Quantity (kg)</string>
     <string name="weight_placeholder">e.g. 0.5</string>
-    <string name="weight_supporting_text">Enter weight between 0.01 and 100 kg</string>
+    <string name="weight_supporting_text">Enter quantity between 0.01 and 100 kg</string>
+    <string name="waste_date_label">Waste date</string>
+    <string name="waste_pick_date">Change date</string>
+    <string name="waste_date_dialog_title">Select waste date</string>
+    <string name="composting_method_label">Composting method</string>
+    <string name="successfully_composted_label">Successfully composted</string>
+    <string name="successfully_composted_description">Tick if this waste has already been composted. It counts toward your composted total on the dashboard.</string>
+    <string name="entry_status_logged">Logged</string>
+    <string name="entry_status_composted">Successfully composted</string>
     <string name="notes_label">Notes (optional)</string>
     <string name="notes_placeholder">e.g. Vegetable peels from lunch</string>
     <string name="save_entry">Save entry</string>

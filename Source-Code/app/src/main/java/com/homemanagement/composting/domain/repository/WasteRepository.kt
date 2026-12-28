@@ -99,6 +99,16 @@ interface WasteRepository {
     fun observeEntriesByStatus(status: WasteEntryStatus): Flow<List<WasteEntry>> =
         observeEntries().map { entries -> entries.filter { it.status == status } }
 
+    /**
+     * Total weight of entries explicitly marked as successfully composted.
+     */
+    fun observeCompostedWeight(): Flow<Double> =
+        observeEntries().map { entries ->
+            entries
+                .filter { it.status == WasteEntryStatus.COMPOSTED }
+                .sumOf { it.weightKg }
+        }
+
     suspend fun getTotalWeightInRange(startMillis: Long, endMillis: Long): Double =
         observeEntries().first()
             .filter { it.dateMillis >= startMillis && it.dateMillis < endMillis }

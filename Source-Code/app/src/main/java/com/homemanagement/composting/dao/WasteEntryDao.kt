@@ -81,6 +81,9 @@ interface WasteEntryDao {
     )
     fun observeAggregateByStatus(): Flow<List<WasteGroupAggregate>>
 
+    @Query("SELECT COALESCE(SUM(weightKg), 0.0) FROM waste_entries WHERE status = :status")
+    fun observeTotalWeightByStatus(status: String): Flow<Double>
+
     @Query("SELECT COALESCE(SUM(weightKg), 0.0) FROM waste_entries WHERE dateMillis >= :startMillis AND dateMillis < :endMillis")
     fun observeTotalWeightInRange(startMillis: Long, endMillis: Long): Flow<Double>
 

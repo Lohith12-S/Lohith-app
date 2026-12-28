@@ -1,16 +1,18 @@
 package com.homemanagement.composting.model
 
 /**
- * Types of kitchen and household waste that can be logged for composting.
+ * Types of kitchen and household organic waste that can be logged for composting.
  */
 enum class WasteType(val displayName: String) {
-    VEGETABLE_SCRAPS("Vegetable scraps"),
+    VEGETABLE_SCRAPS("Vegetable peels"),
     FRUIT_PEELS("Fruit peels"),
     COFFEE_GROUNDS("Coffee grounds"),
-    EGG_SHELLS("Egg shells"),
+    TEA_LEAVES("Tea leaves"),
+    EGG_SHELLS("Eggshells"),
+    DRY_LEAVES("Dry leaves"),
     COOKED_FOOD("Cooked food"),
     GARDEN_WASTE("Garden waste"),
-    OTHER("Other");
+    OTHER("Other organic waste");
 
     companion object {
         fun fromStoredValue(value: String): WasteType =

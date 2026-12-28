@@ -72,6 +72,10 @@ fun HomeManagementNavHost(
                 uiState = uiState,
                 onWasteTypeSelected = wasteEntryViewModel::onWasteTypeSelected,
                 onWeightChange = wasteEntryViewModel::onWeightChange,
+                onDateSelected = wasteEntryViewModel::onDateSelected,
+                onCompostingMethodSelected = wasteEntryViewModel::onCompostingMethodSelected,
+                onSuccessfullyCompostedChange =
+                    wasteEntryViewModel::onSuccessfullyCompostedChange,
                 onNotesChange = wasteEntryViewModel::onNotesChange,
                 onSaveEntry = wasteEntryViewModel::saveEntry,
                 onDeleteEntry = wasteEntryViewModel::deleteEntry,

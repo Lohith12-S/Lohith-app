@@ -6,11 +6,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.homemanagement.composting.data.AppContainer
+import com.homemanagement.composting.model.CompostingMethod
 import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteEntryStatus
 import com.homemanagement.composting.model.WasteType
 import com.homemanagement.composting.usecase.AddWasteEntryUseCase
 import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetWasteEntriesUseCase
+import com.homemanagement.composting.utils.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,12 +22,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 private data class WasteEntryForm(
     val wasteType: WasteType = WasteType.VEGETABLE_SCRAPS,
     val weightInput: String = "",
     val notesInput: String = "",
-    val weightError: String? = null
+    val weightError: String? = null,
+    val selectedDateMillis: Long = DateUtils.startOfDayMillis(),
+    val dateError: String? = null,
+    val compostingMethod: CompostingMethod = CompostingMethod.COMPOST_BIN,
+    val successfullyComposted: Boolean = false
 )
 
 class WasteEntryViewModel(
@@ -50,6 +58,10 @@ class WasteEntryViewModel(
             weightInput = formState.weightInput,
             notesInput = formState.notesInput,
             weightError = formState.weightError,
+            selectedDateMillis = formState.selectedDateMillis,
+            dateError = formState.dateError,
+            selectedCompostingMethod = formState.compostingMethod,
+            successfullyComposted = formState.successfullyComposted,
             isSaving = saving,
             message = currentMessage
         )
@@ -73,51 +85,97 @@ class WasteEntryViewModel(
     }
 
     fun onWeightChange(input: String) {
-        val filtered = input.filter { it.isDigit() || it == '.' }.let { value ->
-            val firstDot = value.indexOf('.')
-            if (firstDot == -1) {
-                value
-            } else {
-                value.substring(0, firstDot + 1) +
-                    value.substring(firstDot + 1).filter { it != '.' }
+        val trimmed = input.trimStart()
+        if (trimmed.startsWith("-")) {
+            form.update {
+                it.copy(
+                    weightInput = "",
+                    weightError = "Quantity cannot be negative."
+                )
             }
-        }.take(6)
-
-        form.update { it.copy(weightInput = filtered, weightError = null) }
+            return
+        }
+        val sanitized = sanitizeDecimalInput(trimmed).take(6)
+        form.update { it.copy(weightInput = sanitized, weightError = null) }
     }
 
     fun onNotesChange(input: String) {
-        form.update { it.copy(notesInput = input.take(240)) }
+        form.update { it.copy(notesInput = input.take(AddWasteEntryUseCase.MAX_NOTES_LENGTH)) }
+    }
+
+    fun onDateSelected(dateMillis: Long) {
+        form.update { it.copy(selectedDateMillis = dateMillis, dateError = null) }
+    }
+
+    fun onCompostingMethodSelected(method: CompostingMethod) {
+        form.update { it.copy(compostingMethod = method) }
+    }
+
+    fun onSuccessfullyCompostedChange(composted: Boolean) {
+        form.update { it.copy(successfullyComposted = composted) }
     }
 
     fun saveEntry() {
         val currentForm = form.value
         val weight = currentForm.weightInput.toDoubleOrNull()
-        if (weight == null || weight <= 0.0 || weight > 100.0) {
-            form.update {
-                it.copy(weightError = "Enter a weight between 0.01 and 100 kg.")
-            }
+        val weightError = when {
+            currentForm.weightInput.isBlank() -> "Quantity is required."
+            weight == null || !weight.isFinite() -> "Enter a valid quantity in kilograms."
+            weight <= 0.0 -> "Quantity must be greater than zero."
+            weight < MIN_QUANTITY_KG -> "Quantity must be at least 0.01 kg."
+            weight > MAX_QUANTITY_KG -> "Quantity cannot exceed 100 kg."
+            else -> null
+        }
+        val todayStartMillis = DateUtils.startOfDayMillis(LocalDate.now())
+        val dateError = when {
+            currentForm.selectedDateMillis <= 0L -> "Select a valid waste date."
+            currentForm.selectedDateMillis > todayStartMillis -> "Waste date cannot be in the future."
+            else -> null
+        }
+        if (weightError != null || dateError != null) {
+            form.update { it.copy(weightError = weightError, dateError = dateError) }
             return
         }
         if (isSaving.value) return
 
         viewModelScope.launch {
             isSaving.value = true
+            val now = System.currentTimeMillis()
+            val composted = currentForm.successfullyComposted
             val result = addWasteEntry(
                 WasteEntry(
                     wasteType = currentForm.wasteType,
-                    weightKg = weight,
-                    dateMillis = System.currentTimeMillis(),
-                    notes = currentForm.notesInput.trim()
+                    weightKg = weight!!,
+                    dateMillis = currentForm.selectedDateMillis,
+                    notes = currentForm.notesInput.trim(),
+                    createdAtMillis = now,
+                    compostingMethod = currentForm.compostingMethod,
+                    status = if (composted) {
+                        WasteEntryStatus.COMPOSTED
+                    } else {
+                        WasteEntryStatus.LOGGED
+                    },
+                    updatedAtMillis = now
                 )
             )
             isSaving.value = false
             result
                 .onSuccess {
                     form.update {
-                        it.copy(weightInput = "", notesInput = "", weightError = null)
+                        it.copy(
+                            weightInput = "",
+                            notesInput = "",
+                            weightError = null,
+                            selectedDateMillis = DateUtils.startOfDayMillis(),
+                            dateError = null,
+                            successfullyComposted = false
+                        )
                     }
-                    message.value = "Waste entry saved."
+                    message.value = if (composted) {
+                        "Waste entry saved as successfully composted."
+                    } else {
+                        "Waste entry saved."
+                    }
                 }
                 .onFailure { throwable ->
                     message.value = throwable.message ?: "Could not save waste entry."
@@ -139,7 +197,21 @@ class WasteEntryViewModel(
         message.value = null
     }
 
+    private fun sanitizeDecimalInput(input: String): String =
+        input.filter { it in '0'..'9' || it == '.' }.let { value ->
+            val firstDot = value.indexOf('.')
+            if (firstDot == -1) {
+                value
+            } else {
+                value.substring(0, firstDot + 1) +
+                    value.substring(firstDot + 1).filter { it != '.' }
+            }
+        }
+
     companion object {
+        const val MIN_QUANTITY_KG = 0.01
+        const val MAX_QUANTITY_KG = 100.0
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 WasteEntryViewModel(

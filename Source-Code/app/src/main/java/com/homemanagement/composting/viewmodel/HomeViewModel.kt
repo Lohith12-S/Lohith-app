@@ -31,7 +31,8 @@ class HomeViewModel(
                 summary = WasteSummary(
                     entryCount = dashboard.entryCount,
                     totalWeightKg = dashboard.totalKitchenWasteKg,
-                    latestEntry = dashboard.latestEntry
+                    latestEntry = dashboard.latestEntry,
+                    compostedWeightKg = dashboard.compostedWasteKg
                 ),
                 dashboard = dashboard
             )

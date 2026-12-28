@@ -5,8 +5,10 @@ package com.homemanagement.composting.model
  */
 enum class CompostingMethod(val displayName: String) {
     COMPOST_BIN("Compost bin"),
+    BUCKET("Bucket"),
+    VERMICOMPOST("Vermicomposting"),
+    TERRACE("Terrace"),
     BOKASHI("Bokashi"),
-    VERMICOMPOST("Vermicompost"),
     MULCHING("Mulching"),
     DONATION("Donation"),
     LANDFILL("Landfill"),

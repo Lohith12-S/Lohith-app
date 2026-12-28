@@ -7,7 +7,9 @@ import java.time.LocalDate
 
 /**
  * Combines Room-backed waste and compost data into the Home dashboard model.
- * Every value is derived from stored data, so empty databases yield zero/empty states.
+ * Every value is derived from stored data, so empty databases yield zero/empty states
+ * and new waste entries, status changes or completed batches update the dashboard
+ * automatically through Room invalidation.
  */
 class GetDashboardDataUseCase(
     private val getWasteSummary: GetWasteSummaryUseCase,
@@ -20,7 +22,7 @@ class GetDashboardDataUseCase(
     ) { summary, overview ->
         DashboardData(
             totalKitchenWasteKg = summary.totalWeightKg,
-            compostedWasteKg = overview.totalCompostedWeightKg,
+            compostedWasteKg = overview.totalCompostedWeightKg + summary.compostedWeightKg,
             landfillDivertedKg = summary.totalWeightKg,
             entryCount = summary.entryCount,
             hasEntries = summary.entryCount > 0,

@@ -172,6 +172,140 @@ class WasteUseCasesTest {
     }
 
     @Test
+    fun `summary exposes weight of successfully composted entries only`() = runTest {
+        val repository = FakeWasteRepository(
+            listOf(
+                WasteEntry(
+                    id = 1L,
+                    wasteType = WasteType.VEGETABLE_SCRAPS,
+                    weightKg = 1.25,
+                    dateMillis = 1_000L,
+                    status = WasteEntryStatus.LOGGED
+                ),
+                WasteEntry(
+                    id = 2L,
+                    wasteType = WasteType.FRUIT_PEELS,
+                    weightKg = 0.75,
+                    dateMillis = 2_000L,
+                    status = WasteEntryStatus.COMPOSTED
+                ),
+                WasteEntry(
+                    id = 3L,
+                    wasteType = WasteType.EGG_SHELLS,
+                    weightKg = 0.5,
+                    dateMillis = 3_000L,
+                    status = WasteEntryStatus.COMPOSTED
+                )
+            )
+        )
+
+        val summary = GetWasteSummaryUseCase(repository)().first()
+
+        assertEquals(3, summary.entryCount)
+        assertEquals(2.5, summary.totalWeightKg, 0.0001)
+        assertEquals(1.25, summary.compostedWeightKg, 0.0001)
+        assertEquals(1.25, repository.observeCompostedWeight().first(), 0.0001)
+    }
+
+    @Test
+    fun `addWasteEntry rejects negative and non finite weights`() = runTest {
+        val repository = FakeWasteRepository()
+        val useCase = AddWasteEntryUseCase(repository)
+
+        assertTrue(
+            useCase(
+                WasteEntry(
+                    wasteType = WasteType.DRY_LEAVES,
+                    weightKg = -0.5,
+                    dateMillis = 5_000L
+                )
+            ).isFailure
+        )
+        assertTrue(
+            useCase(
+                WasteEntry(
+                    wasteType = WasteType.DRY_LEAVES,
+                    weightKg = Double.NaN,
+                    dateMillis = 5_000L
+                )
+            ).isFailure
+        )
+        assertTrue(
+            useCase(
+                WasteEntry(
+                    wasteType = WasteType.DRY_LEAVES,
+                    weightKg = 0.5,
+                    dateMillis = 5_000L,
+                    notes = "x".repeat(AddWasteEntryUseCase.MAX_NOTES_LENGTH + 1)
+                )
+            ).isFailure
+        )
+        assertTrue(repository.addedEntries.isEmpty())
+    }
+
+    @Test
+    fun `addWasteEntry trims notes before saving`() = runTest {
+        val repository = FakeWasteRepository()
+        val useCase = AddWasteEntryUseCase(repository)
+
+        val result = useCase(
+            WasteEntry(
+                wasteType = WasteType.TEA_LEAVES,
+                weightKg = 0.3,
+                dateMillis = 5_000L,
+                notes = "  Used tea leaves  ",
+                compostingMethod = CompostingMethod.TERRACE
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        val saved = repository.getEntry(result.getOrThrow())
+        assertEquals("Used tea leaves", saved?.notes)
+        assertEquals(CompostingMethod.TERRACE, saved?.compostingMethod)
+    }
+
+    @Test
+    fun `waste categories cover every requested organic waste type`() {
+        val requiredNames = listOf(
+            "VEGETABLE_SCRAPS",
+            "FRUIT_PEELS",
+            "COFFEE_GROUNDS",
+            "TEA_LEAVES",
+            "EGG_SHELLS",
+            "DRY_LEAVES",
+            "GARDEN_WASTE",
+            "OTHER"
+        )
+        val actualNames = WasteType.entries.map { it.name }
+        assertTrue(actualNames.containsAll(requiredNames))
+        assertEquals("Vegetable peels", WasteType.VEGETABLE_SCRAPS.displayName)
+        assertEquals("Fruit peels", WasteType.FRUIT_PEELS.displayName)
+        assertEquals("Coffee grounds", WasteType.COFFEE_GROUNDS.displayName)
+        assertEquals("Tea leaves", WasteType.TEA_LEAVES.displayName)
+        assertEquals("Eggshells", WasteType.EGG_SHELLS.displayName)
+        assertEquals("Dry leaves", WasteType.DRY_LEAVES.displayName)
+        assertEquals("Garden waste", WasteType.GARDEN_WASTE.displayName)
+        assertEquals("Other organic waste", WasteType.OTHER.displayName)
+        assertEquals(WasteType.TEA_LEAVES, WasteType.fromStoredValue("TEA_LEAVES"))
+        assertEquals(WasteType.DRY_LEAVES, WasteType.fromStoredValue("DRY_LEAVES"))
+    }
+
+    @Test
+    fun `composting methods support bin bucket vermicomposting and terrace`() {
+        assertEquals(
+            listOf("Compost bin", "Bucket", "Vermicomposting", "Terrace"),
+            CompostingMethod.entries.take(4).map { it.displayName }
+        )
+        assertEquals(CompostingMethod.BUCKET, CompostingMethod.fromStoredValue("BUCKET"))
+        assertEquals(CompostingMethod.TERRACE, CompostingMethod.fromStoredValue("TERRACE"))
+        assertEquals(
+            CompostingMethod.VERMICOMPOST,
+            CompostingMethod.fromStoredValue("VERMICOMPOST")
+        )
+        assertEquals(CompostingMethod.COMPOST_BIN, CompostingMethod.fromStoredValue(null))
+    }
+
+    @Test
     fun `clearWasteEntries removes every entry`() = runTest {
         val repository = FakeWasteRepository(sampleEntries)
         val useCase = ClearWasteEntriesUseCase(repository)

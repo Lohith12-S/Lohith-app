@@ -9,6 +9,7 @@ import com.homemanagement.composting.model.CompostBinType
 import com.homemanagement.composting.model.CompostProgress
 import com.homemanagement.composting.model.CompostStage
 import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteEntryStatus
 import com.homemanagement.composting.model.WasteType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -273,6 +274,39 @@ class CompostUseCasesTest {
         assertEquals(CompostStage.DECOMPOSING, dashboard.stage)
         assertEquals(20f / 60f, dashboard.progress, 0.0001f)
         assertNotNull(dashboard.dailyTip)
+    }
+
+    @Test
+    fun `dashboard adds successfully composted entries to batch compost total`() = runTest {
+        val entries = listOf(
+            WasteEntry(
+                id = 1L,
+                wasteType = WasteType.TEA_LEAVES,
+                weightKg = 1.0,
+                dateMillis = 1_000L,
+                status = WasteEntryStatus.COMPOSTED
+            ),
+            WasteEntry(
+                id = 2L,
+                wasteType = WasteType.DRY_LEAVES,
+                weightKg = 2.0,
+                dateMillis = 2_000L,
+                status = WasteEntryStatus.LOGGED
+            )
+        )
+        val completed = listOf(completedBatch(id = 2L, weightKg = 3.0))
+
+        val dashboard = buildDashboardUseCase(
+            entries = entries,
+            compostRepository = FakeCompostRepository(initialCompleted = completed)
+        )(today).first()
+
+        assertEquals(3.0, dashboard.totalKitchenWasteKg, 0.0001)
+        assertEquals(3.0, dashboard.landfillDivertedKg, 0.0001)
+        assertEquals(4.0, dashboard.compostedWasteKg, 0.0001)
+        assertEquals(2, dashboard.entryCount)
+        assertTrue(dashboard.hasEntries)
+        assertEquals(2L, dashboard.latestEntry?.id)
     }
 
     private fun buildDashboardUseCase(

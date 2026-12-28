@@ -7,18 +7,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,12 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.homemanagement.composting.R
+import com.homemanagement.composting.model.CompostingMethod
 import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteEntryStatus
 import com.homemanagement.composting.model.WasteType
 import com.homemanagement.composting.ui.components.EmptyStateCard
 import com.homemanagement.composting.ui.components.buttons.AppTextButton
@@ -50,12 +60,17 @@ import com.homemanagement.composting.ui.theme.Spacing
 import com.homemanagement.composting.utils.DateUtils
 import com.homemanagement.composting.utils.NumberUtils
 import com.homemanagement.composting.viewmodel.WasteEntryUiState
+import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WasteEntryScreen(
     uiState: WasteEntryUiState,
     onWasteTypeSelected: (WasteType) -> Unit,
     onWeightChange: (String) -> Unit,
+    onDateSelected: (Long) -> Unit,
+    onCompostingMethodSelected: (CompostingMethod) -> Unit,
+    onSuccessfullyCompostedChange: (Boolean) -> Unit,
     onNotesChange: (String) -> Unit,
     onSaveEntry: () -> Unit,
     onDeleteEntry: (Long) -> Unit,
@@ -64,6 +79,7 @@ fun WasteEntryScreen(
     modifier: Modifier = Modifier
 ) {
     var pendingDelete by remember { mutableStateOf<WasteEntry?>(null) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.message) {
         val message = uiState.message
@@ -94,6 +110,59 @@ fun WasteEntryScreen(
                 )
             }
         )
+    }
+
+    if (showDatePicker) {
+        val todayUtcMillis = DateUtils.localStartOfDayToPickerUtcMillis(
+            DateUtils.startOfDayMillis(LocalDate.now())
+        )
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = DateUtils.localStartOfDayToPickerUtcMillis(
+                uiState.selectedDateMillis
+            ),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                    utcTimeMillis <= todayUtcMillis
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                AppTextButton(
+                    text = stringResource(R.string.select_date),
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { selectedUtcMillis ->
+                            onDateSelected(
+                                DateUtils.pickerUtcMillisToLocalStartOfDay(selectedUtcMillis)
+                            )
+                        }
+                        showDatePicker = false
+                    }
+                )
+            },
+            dismissButton = {
+                AppTextButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = { showDatePicker = false }
+                )
+            }
+        ) {
+            DatePicker(
+                state = datePickerState,
+                title = {
+                    Text(
+                        text = stringResource(R.string.waste_date_dialog_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(
+                            start = Spacing.lg,
+                            top = Spacing.md,
+                            end = Spacing.lg
+                        )
+                    )
+                },
+                showModeToggle = false
+            )
+        }
     }
 
     ResponsiveContent(
@@ -145,6 +214,15 @@ fun WasteEntryScreen(
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
+                    WasteDatePickerField(
+                        dateMillis = uiState.selectedDateMillis,
+                        error = uiState.dateError,
+                        onPickDate = { showDatePicker = true }
+                    )
+                    CompostingMethodDropdown(
+                        selected = uiState.selectedCompostingMethod,
+                        onSelected = onCompostingMethodSelected
+                    )
                     AppTextField(
                         value = uiState.notesInput,
                         onValueChange = onNotesChange,
@@ -154,6 +232,35 @@ fun WasteEntryScreen(
                         minLines = 2,
                         maxLines = 4
                     )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = uiState.successfullyComposted,
+                                role = Role.Checkbox,
+                                onValueChange = onSuccessfullyCompostedChange
+                            )
+                            .padding(vertical = Spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        Checkbox(
+                            checked = uiState.successfullyComposted,
+                            onCheckedChange = null
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.successfully_composted_label),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.successfully_composted_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     PrimaryButton(
                         text = stringResource(R.string.save_entry),
                         onClick = onSaveEntry,
@@ -195,6 +302,61 @@ fun WasteEntryScreen(
     }
 }
 
+@Composable
+private fun WasteDatePickerField(
+    dateMillis: Long,
+    error: String?,
+    onPickDate: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        Text(
+            text = stringResource(R.string.waste_date_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        AppCard(
+            onClick = onPickDate,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                AppIcon(
+                    imageVector = AppIcons.CalendarMonth,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = DateUtils.formatDate(dateMillis),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = stringResource(R.string.waste_pick_date),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        if (error != null) {
+            Text(
+                text = error,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WasteTypeDropdown(
@@ -228,7 +390,7 @@ private fun WasteTypeDropdown(
                 unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
             ),
             modifier = Modifier
-                .menuAnchor()
+                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
         )
         ExposedDropdownMenu(
@@ -248,12 +410,66 @@ private fun WasteTypeDropdown(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompostingMethodDropdown(
+    selected: CompostingMethod,
+    onSelected: (CompostingMethod) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded },
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = selected.displayName,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(text = stringResource(R.string.composting_method_label)) },
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+            },
+            shape = MaterialTheme.shapes.medium,
+            textStyle = MaterialTheme.typography.bodyLarge,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            modifier = Modifier
+                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth()
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            CompostingMethod.entries.forEach { method ->
+                DropdownMenuItem(
+                    text = { Text(text = method.displayName) },
+                    onClick = {
+                        onSelected(method)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun WasteEntryItem(
     entry: WasteEntry,
     onDeleteRequest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isComposted = entry.status == WasteEntryStatus.COMPOSTED
     AppCard(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -263,7 +479,7 @@ private fun WasteEntryItem(
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             AppIcon(
-                imageVector = AppIcons.Compost,
+                imageVector = if (isComposted) AppIcons.CheckCircle else AppIcons.Compost,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
@@ -275,10 +491,31 @@ private fun WasteEntryItem(
                 )
                 Text(
                     text = "${NumberUtils.formatWeightKg(entry.weightKg)} • " +
-                        DateUtils.formatDateTime(entry.dateMillis),
+                        DateUtils.formatDate(entry.dateMillis),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = Spacing.xxs)
+                )
+                Text(
+                    text = entry.compostingMethod.displayName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(
+                        if (isComposted) {
+                            R.string.entry_status_composted
+                        } else {
+                            R.string.entry_status_logged
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isComposted) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(top = Spacing.xs)
                 )
                 if (entry.notes.isNotBlank()) {
                     Text(
@@ -313,12 +550,25 @@ private fun WasteEntryScreenPreview() {
                         wasteType = WasteType.VEGETABLE_SCRAPS,
                         weightKg = 0.75,
                         dateMillis = 1_700_000_000_000L,
-                        notes = "Peels from lunch"
+                        notes = "Peels from lunch",
+                        compostingMethod = CompostingMethod.VERMICOMPOST,
+                        status = WasteEntryStatus.COMPOSTED
+                    ),
+                    WasteEntry(
+                        id = 2L,
+                        wasteType = WasteType.TEA_LEAVES,
+                        weightKg = 0.2,
+                        dateMillis = 1_699_000_000_000L,
+                        compostingMethod = CompostingMethod.TERRACE
                     )
-                )
+                ),
+                selectedCompostingMethod = CompostingMethod.BUCKET
             ),
             onWasteTypeSelected = {},
             onWeightChange = {},
+            onDateSelected = {},
+            onCompostingMethodSelected = {},
+            onSuccessfullyCompostedChange = {},
             onNotesChange = {},
             onSaveEntry = {},
             onDeleteEntry = {},

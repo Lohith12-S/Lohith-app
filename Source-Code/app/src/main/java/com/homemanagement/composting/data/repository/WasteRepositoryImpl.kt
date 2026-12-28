@@ -80,6 +80,9 @@ class WasteRepositoryImpl(
         wasteEntryDao.observeByStatus(status.name)
             .map { entities -> entities.map { it.toDomain() } }
 
+    override fun observeCompostedWeight(): Flow<Double> =
+        wasteEntryDao.observeTotalWeightByStatus(WasteEntryStatus.COMPOSTED.name)
+
     override suspend fun getTotalWeightInRange(startMillis: Long, endMillis: Long): Double =
         wasteEntryDao.getTotalWeightInRange(startMillis, endMillis)
 
