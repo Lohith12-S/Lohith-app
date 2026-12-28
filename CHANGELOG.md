@@ -4,6 +4,29 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b370aa1] - 2026-12-28 22:01:06 IST
+
+- **Progression**: `52664ba` --> `b370aa1`
+- **Old Commit Hash**: `52664ba`
+- **New Commit Hash**: `b370aa1`
+- **Timestamp (IST)**: `2026-12-28 22:01:06 IST`
+- **Commit Message**: `Prompt 07: Daily waste entry form with validation and dashboard sync`
+
+### Progression Summary
+Rebuilt the Daily Waste Entry form with a waste category dropdown, quantity in kilograms, a Material 3 date picker limited to today or earlier, composting method dropdown, notes and a "Successfully composted" checkbox.
+Expanded WasteType with Tea leaves and Dry leaves and refreshed display names for Vegetable peels, Fruit peels, Coffee grounds, Eggshells, Garden waste and Other organic waste; added Bucket and Terrace composting methods alongside Compost bin, Vermicomposting, Bokashi, Mulching, Donation, Landfill and Other.
+Added full input validation in the ViewModel and AddWasteEntryUseCase: blank, zero, sub-minimum, above-maximum, negative and non-finite quantities are blocked, future or invalid dates are rejected, notes are trimmed and limited to 240 characters, and negative keystrokes are filtered out.
+Saved entries to Room with category, quantity, selected date, method, notes and LOGGED/COMPOSTED status, added entry list details (method, date, status badge) and reset the form after saving.
+Extended the waste summary and dashboard with SQL-backed successfully composted entry weight so saving a composted entry automatically updates total waste, entries logged, landfill diverted and successfully composted totals through Room Flows.
+Added 13 unit tests covering required categories and methods, negative/invalid validation, ViewModel save/reset/delete flows and composted totals in summaries and the dashboard (53 tests total, all passing; lint 0 errors).
+
+### Keylogger Report
+No keylogger log file exists in setup/keylogger/Windows/logs/ for this session (only .gitkeep is present).
+The keylogger was not built or running, so no keystroke data was recorded.
+Keylogger report reflects the absence of log files, not captured input.
+
+---
+
 ## [85276f0] - 2026-12-28 21:54:33 IST
 
 - **Progression**: `c980bfa` --> `85276f0`
