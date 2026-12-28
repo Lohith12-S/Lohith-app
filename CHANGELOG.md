@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [763a1c8] - 2026-12-28 22:12:06 IST
+
+- **Progression**: `a52514c` --> `763a1c8`
+- **Old Commit Hash**: `a52514c`
+- **New Commit Hash**: `763a1c8`
+- **Timestamp (IST)**: `2026-12-28 22:12:06 IST`
+- **Commit Message**: `Prompt 08: Waste history listing, filtering, editing and deletion`
+
+### Progression Summary
+Added a database-backed Waste History screen that lists every Room-stored entry with category, quantity, date, composting method, status badge and notes, reachable from Home quick access and a View history button on the Daily Waste Entry screen.
+Implemented newest/oldest date sorting, case-insensitive category search, category filtering, Today / Last 7 days / Last 30 days / custom From-To date range filtering with validation, and clear-filters support.
+Added an edit dialog for every entry field (category, quantity, date, method, status and notes) backed by a new UpdateWasteEntryUseCase that validates input, normalizes notes and preserves creation timestamps while updating the modification timestamp, plus confirmation-protected deletion.
+Wired all mutations through shared Room repository Flows so the dashboard and reports recalculate automatically after edits and deletes, while existing SQLite records remain persisted across app restarts with no schema change.
+Added 14 unit tests covering update validation and timestamp preservation, history listing/sorting/search/filtering, custom date ranges, edit validation and save failures, confirmed deletion, report/summary refresh, recreated ViewModel persistence and automatic dashboard recalculation (67 tests total, all passing; lint 0 errors).
+
+### Keylogger Report
+No keylogger log file exists in setup/keylogger/Windows/logs/ for this session (only .gitkeep is present).
+The keylogger was not built or running, so no keystroke data was recorded.
+Keylogger report reflects the absence of log files, not captured input.
+
+---
+
 ## [b370aa1] - 2026-12-28 22:01:06 IST
 
 - **Progression**: `52664ba` --> `b370aa1`
