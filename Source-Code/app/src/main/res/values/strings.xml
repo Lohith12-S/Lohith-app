@@ -2,10 +2,11 @@
     <string name="app_name">Home Management</string>
     <string name="welcome_message">Smart Home Kitchen Waste Composting</string>
     <string name="welcome_subtitle">Manage your kitchen waste and compost at home.</string>
-    <string name="total_waste_label">Total waste logged</string>
+    <string name="total_waste_label">Total kitchen waste</string>
     <string name="entries_logged_label">Entries logged</string>
     <string name="no_waste_entries_message">No kitchen waste logged yet. Start tracking your waste to see compost progress here.</string>
     <string name="latest_entry_label">Latest entry</string>
+    <string name="navigate_back">Navigate back</string>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
@@ -13,6 +14,44 @@
     <string name="nav_compost_guide">Compost Guide</string>
     <string name="nav_reports">Reports</string>
     <string name="nav_settings">Settings</string>
+
+    <!-- Home dashboard -->
+    <string name="dashboard_welcome">Welcome back</string>
+    <string name="dashboard_stats_title">Your impact</string>
+    <string name="dashboard_stats_subtitle">Live totals from your logged waste and compost batches.</string>
+    <string name="dashboard_composted">Successfully composted</string>
+    <string name="dashboard_diverted">Landfill diverted</string>
+    <string name="dashboard_progress_title">Composting progress</string>
+    <string name="dashboard_no_active_batch">No active compost batch yet. Set up your composting bin to start tracking stage, elapsed days and progress.</string>
+    <string name="dashboard_setup_compost">Set up composting</string>
+    <string name="dashboard_stage_label">Stage</string>
+    <string name="dashboard_elapsed_days_label">Elapsed days</string>
+    <string name="dashboard_cycle_progress">Day %1$d of %2$d</string>
+    <string name="dashboard_daily_tip_title">Daily tip</string>
+    <string name="dashboard_quick_access_title">Quick access</string>
+    <string name="dashboard_log_first_entry">Log first waste entry</string>
+    <string name="quick_waste_entry_title">Waste Entry</string>
+    <string name="quick_waste_entry_desc">Log kitchen scraps</string>
+    <string name="quick_segregation_title">Segregation</string>
+    <string name="quick_segregation_desc">Greens, browns and what to avoid</string>
+    <string name="quick_compost_setup_title">Composting Setup</string>
+    <string name="quick_compost_setup_desc">Start and manage bins</string>
+    <string name="quick_progress_title">Progress</string>
+    <string name="quick_progress_desc">Stage, days and compost history</string>
+    <string name="quick_reports_title">Reports</string>
+    <string name="quick_reports_desc">Totals and waste breakdown</string>
+    <string name="quick_tips_title">Tips</string>
+    <string name="quick_tips_desc">Daily advice and best practices</string>
+
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <plurals name="progress_cycle_days">
+        <item quantity="one">Cycle length: %d day</item>
+        <item quantity="other">Cycle length: %d days</item>
+    </plurals>
 
     <!-- Waste Entry screen -->
     <string name="waste_entry_title">Log kitchen waste</string>
@@ -31,6 +70,82 @@
     <string name="delete_entry_message">This waste entry will be removed from your log.</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
+
+    <!-- Segregation screen -->
+    <string name="segregation_title">Waste segregation</string>
+    <string name="segregation_subtitle">Sort kitchen scraps into greens and browns, and keep problematic items out of the bin.</string>
+    <string name="segregation_ratio_tip">A healthy pile uses about 1 part greens to 2–3 parts browns. Always cover fresh greens with browns.</string>
+    <string name="segregation_greens_title">Greens (nitrogen)</string>
+    <string name="segregation_greens_subtitle">Moist, nitrogen-rich scraps that heat up the pile.</string>
+    <string name="segregation_browns_title">Browns (carbon)</string>
+    <string name="segregation_browns_subtitle">Dry, carbon-rich materials that add structure and airflow.</string>
+    <string name="segregation_avoid_title">Keep out</string>
+    <string name="segregation_avoid_subtitle">These items attract pests, smell bad or never break down.</string>
+
+    <!-- Composting setup screen -->
+    <string name="compost_setup_title">Composting setup</string>
+    <string name="compost_setup_subtitle">Set up your bin so the app can track composting stage and progress.</string>
+    <string name="compost_setup_form_title">Start a compost batch</string>
+    <string name="compost_bin_name_label">Bin or batch name</string>
+    <string name="compost_bin_name_placeholder">e.g. Balcony bin</string>
+    <string name="compost_bin_type_label">Bin type</string>
+    <string name="compost_capacity_label">Capacity (kg)</string>
+    <string name="compost_capacity_placeholder">e.g. 30</string>
+    <string name="compost_capacity_supporting">Enter capacity between 0.5 and 500 kg</string>
+    <string name="compost_start_date_label">Start date</string>
+    <string name="compost_pick_date">Choose start date</string>
+    <string name="compost_date_dialog_title">Select start date</string>
+    <string name="compost_start_batch">Start compost batch</string>
+    <string name="compost_active_title">Active batch</string>
+    <string name="compost_started_on">Started %1$s</string>
+    <string name="compost_capacity_value">Capacity: %1$s</string>
+    <string name="compost_complete_batch">Mark batch complete</string>
+    <string name="compost_completed_on">Completed %1$s</string>
+    <string name="compost_history_title">Completed batches</string>
+    <string name="compost_no_history">No completed batches yet. Complete your active batch to build your compost history.</string>
+    <string name="compost_complete_dialog_title">Complete compost batch</string>
+    <string name="compost_complete_dialog_message">Enter the amount of finished compost harvested from %1$s.</string>
+    <string name="compost_completed_weight_label">Finished compost (kg)</string>
+    <string name="compost_completed_weight_placeholder">e.g. 5.0</string>
+    <string name="compost_confirm_complete">Complete batch</string>
+    <string name="compost_delete_batch_description">Delete compost batch</string>
+    <string name="compost_delete_dialog_title">Delete batch?</string>
+    <string name="compost_delete_dialog_message">This batch will be removed from your composting history.</string>
+    <string name="select_date">Select</string>
+
+    <!-- Compost progress screen -->
+    <string name="progress_title">Composting progress</string>
+    <string name="progress_subtitle">Track your active batch from setup to harvest.</string>
+    <string name="progress_no_active_title">No active compost batch</string>
+    <string name="progress_no_active_message">Start a compost batch to track elapsed days, current stage and progress toward harvest.</string>
+    <string name="progress_complete_label">complete</string>
+    <string name="progress_stage_label">Current stage</string>
+    <string name="progress_elapsed_label">Elapsed days</string>
+    <string name="progress_stage_timeline_title">Composting stages</string>
+    <string name="progress_history_title">Composting history</string>
+    <string name="progress_no_history">Completed batches will appear here with the amount of compost harvested.</string>
+    <string name="progress_manage_setup">Manage composting setup</string>
+    <string name="progress_batch_started">Started %1$s</string>
+    <string name="progress_completed_on">Completed %1$s</string>
+    <string name="progress_harvested">%1$s harvested</string>
+    <string name="compost_stage_not_started">Not started</string>
+    <string name="compost_stage_starting">Starting</string>
+    <string name="compost_stage_heating_up">Heating up</string>
+    <string name="compost_stage_decomposing">Decomposing</string>
+    <string name="compost_stage_maturing">Maturing</string>
+    <string name="compost_stage_ready">Ready to harvest</string>
+    <string name="stage_desc_starting">Days 0–3 · Mix greens and browns and keep the pile moist.</string>
+    <string name="stage_desc_heating_up">Days 4–14 · Microbes get active and the pile warms up.</string>
+    <string name="stage_desc_decomposing">Days 15–30 · Turn weekly and keep adding scraps as usual.</string>
+    <string name="stage_desc_maturing">Days 31–59 · Material breaks down into dark, crumbly compost.</string>
+    <string name="stage_desc_ready">Day 60+ · Harvest, use it in the garden and start a new batch.</string>
+
+    <!-- Tips screen -->
+    <string name="tips_title">Composting tips</string>
+    <string name="tips_subtitle">Practical advice for a healthy compost pile.</string>
+    <string name="tips_today_title">Today\'s tip</string>
+    <string name="tips_all_title">All tips</string>
+    <string name="tips_open_guide">Open full compost guide</string>
 
     <!-- Compost Guide screen -->
     <string name="compost_guide_title">Composting guide</string>

@@ -7,9 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.homemanagement.composting.data.AppContainer
 import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteSummary
 import com.homemanagement.composting.usecase.AddWasteEntryUseCase
 import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
-import com.homemanagement.composting.usecase.GetWasteSummaryUseCase
+import com.homemanagement.composting.usecase.GetDashboardDataUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -18,14 +19,22 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    getWasteSummary: GetWasteSummaryUseCase,
+    getDashboardData: GetDashboardDataUseCase,
     private val addWasteEntry: AddWasteEntryUseCase,
     private val deleteWasteEntry: DeleteWasteEntryUseCase
 ) : ViewModel() {
 
-    val uiState: StateFlow<HomeUiState> = getWasteSummary()
-        .map { summary ->
-            HomeUiState(isLoading = false, summary = summary)
+    val uiState: StateFlow<HomeUiState> = getDashboardData()
+        .map { dashboard ->
+            HomeUiState(
+                isLoading = false,
+                summary = WasteSummary(
+                    entryCount = dashboard.entryCount,
+                    totalWeightKg = dashboard.totalKitchenWasteKg,
+                    latestEntry = dashboard.latestEntry
+                ),
+                dashboard = dashboard
+            )
         }
         .catch { throwable ->
             emit(
@@ -57,7 +66,7 @@ class HomeViewModel(
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 HomeViewModel(
-                    getWasteSummary = container.getWasteSummaryUseCase,
+                    getDashboardData = container.getDashboardDataUseCase,
                     addWasteEntry = container.addWasteEntryUseCase,
                     deleteWasteEntry = container.deleteWasteEntryUseCase
                 )

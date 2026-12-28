@@ -1,5 +1,6 @@
 package com.homemanagement.composting.viewmodel
 
+import com.homemanagement.composting.model.DashboardData
 import com.homemanagement.composting.model.WasteSummary
 
 /**
@@ -8,5 +9,6 @@ import com.homemanagement.composting.model.WasteSummary
 data class HomeUiState(
     val isLoading: Boolean = true,
     val summary: WasteSummary = WasteSummary(),
+    val dashboard: DashboardData = DashboardData(),
     val errorMessage: String? = null
 )

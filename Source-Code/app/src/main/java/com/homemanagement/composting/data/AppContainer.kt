@@ -1,17 +1,26 @@
 package com.homemanagement.composting.data
 
 import android.content.Context
+import com.homemanagement.composting.data.repository.CompostRepositoryImpl
 import com.homemanagement.composting.data.repository.SettingsRepositoryImpl
 import com.homemanagement.composting.data.repository.WasteRepositoryImpl
 import com.homemanagement.composting.database.HomeManagementDatabase
+import com.homemanagement.composting.domain.repository.CompostRepository
 import com.homemanagement.composting.domain.repository.SettingsRepository
 import com.homemanagement.composting.domain.repository.WasteRepository
 import com.homemanagement.composting.notifications.NotificationHelper
+import com.homemanagement.composting.usecase.AddCompostBatchUseCase
 import com.homemanagement.composting.usecase.AddWasteEntryUseCase
 import com.homemanagement.composting.usecase.ClearWasteEntriesUseCase
+import com.homemanagement.composting.usecase.CompleteCompostBatchUseCase
+import com.homemanagement.composting.usecase.DeleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetAppSettingsUseCase
 import com.homemanagement.composting.usecase.GetCompostGuideUseCase
+import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
+import com.homemanagement.composting.usecase.GetDailyTipUseCase
+import com.homemanagement.composting.usecase.GetDashboardDataUseCase
+import com.homemanagement.composting.usecase.GetSegregationGuideUseCase
 import com.homemanagement.composting.usecase.GetWasteEntriesUseCase
 import com.homemanagement.composting.usecase.GetWasteReportUseCase
 import com.homemanagement.composting.usecase.GetWasteSummaryUseCase
@@ -31,6 +40,9 @@ class AppContainer(context: Context) {
 
     private val wasteRepository: WasteRepository =
         WasteRepositoryImpl(database.wasteEntryDao())
+
+    private val compostRepository: CompostRepository =
+        CompostRepositoryImpl(database.compostBatchDao())
 
     private val settingsRepository: SettingsRepository =
         SettingsRepositoryImpl(appContext)
@@ -52,6 +64,31 @@ class AppContainer(context: Context) {
 
     val clearWasteEntriesUseCase: ClearWasteEntriesUseCase =
         ClearWasteEntriesUseCase(wasteRepository)
+
+    val getCompostOverviewUseCase: GetCompostOverviewUseCase =
+        GetCompostOverviewUseCase(compostRepository)
+
+    val getDailyTipUseCase: GetDailyTipUseCase =
+        GetDailyTipUseCase()
+
+    val getDashboardDataUseCase: GetDashboardDataUseCase =
+        GetDashboardDataUseCase(
+            getWasteSummary = getWasteSummaryUseCase,
+            getCompostOverview = getCompostOverviewUseCase,
+            getDailyTip = getDailyTipUseCase
+        )
+
+    val addCompostBatchUseCase: AddCompostBatchUseCase =
+        AddCompostBatchUseCase(compostRepository)
+
+    val completeCompostBatchUseCase: CompleteCompostBatchUseCase =
+        CompleteCompostBatchUseCase(compostRepository)
+
+    val deleteCompostBatchUseCase: DeleteCompostBatchUseCase =
+        DeleteCompostBatchUseCase(compostRepository)
+
+    val getSegregationGuideUseCase: GetSegregationGuideUseCase =
+        GetSegregationGuideUseCase()
 
     val getCompostGuideUseCase: GetCompostGuideUseCase =
         GetCompostGuideUseCase()

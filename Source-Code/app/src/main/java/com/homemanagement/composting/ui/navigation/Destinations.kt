@@ -2,6 +2,8 @@ package com.homemanagement.composting.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import com.homemanagement.composting.R
 import com.homemanagement.composting.ui.components.icons.AppIcons
 
@@ -14,6 +16,12 @@ object Routes {
     const val COMPOST_GUIDE = "compost_guide"
     const val REPORTS = "reports"
     const val SETTINGS = "settings"
+
+    // Secondary destinations opened from Home dashboard quick-access cards.
+    const val SEGREGATION = "segregation"
+    const val COMPOST_SETUP = "compost_setup"
+    const val PROGRESS = "progress"
+    const val TIPS = "tips"
 }
 
 /**
@@ -59,5 +67,34 @@ enum class TopLevelDestination(
     companion object {
         fun fromRoute(route: String?): TopLevelDestination =
             entries.firstOrNull { it.route == route } ?: HOME
+
+        fun isTopLevelRoute(route: String?): Boolean =
+            entries.any { it.route == route }
+    }
+}
+
+/**
+ * Resolves the top app bar title for secondary routes that are not part of the bottom bar.
+ */
+@StringRes
+fun secondaryRouteTitleRes(route: String?): Int? = when (route) {
+    Routes.SEGREGATION -> R.string.segregation_title
+    Routes.COMPOST_SETUP -> R.string.compost_setup_title
+    Routes.PROGRESS -> R.string.progress_title
+    Routes.TIPS -> R.string.tips_title
+    else -> null
+}
+
+/**
+ * Navigates to a bottom-navigation destination while saving and restoring each tab's state,
+ * and keeping a single Home entry at the bottom of the back stack.
+ */
+fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
     }
 }

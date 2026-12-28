@@ -11,14 +11,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.homemanagement.composting.data.AppContainer
 import com.homemanagement.composting.ui.screens.CompostGuideScreen
+import com.homemanagement.composting.ui.screens.CompostProgressScreen
+import com.homemanagement.composting.ui.screens.CompostSetupScreen
 import com.homemanagement.composting.ui.screens.HomeScreen
 import com.homemanagement.composting.ui.screens.ReportsScreen
+import com.homemanagement.composting.ui.screens.SegregationScreen
 import com.homemanagement.composting.ui.screens.SettingsScreen
+import com.homemanagement.composting.ui.screens.TipsScreen
 import com.homemanagement.composting.ui.screens.WasteEntryScreen
 import com.homemanagement.composting.viewmodel.CompostGuideViewModel
+import com.homemanagement.composting.viewmodel.CompostProgressViewModel
+import com.homemanagement.composting.viewmodel.CompostSetupViewModel
 import com.homemanagement.composting.viewmodel.HomeViewModel
 import com.homemanagement.composting.viewmodel.ReportsViewModel
+import com.homemanagement.composting.viewmodel.SegregationViewModel
 import com.homemanagement.composting.viewmodel.SettingsViewModel
+import com.homemanagement.composting.viewmodel.TipsViewModel
 import com.homemanagement.composting.viewmodel.WasteEntryViewModel
 
 @Composable
@@ -27,6 +35,7 @@ fun HomeManagementNavHost(
     settingsViewModel: SettingsViewModel,
     snackbarHostState: SnackbarHostState,
     navController: NavHostController,
+    onNavigateToTopLevel: (TopLevelDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -39,7 +48,19 @@ fun HomeManagementNavHost(
                 factory = HomeViewModel.factory(container)
             )
             val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
-            HomeScreen(uiState = uiState)
+            HomeScreen(
+                uiState = uiState,
+                onNavigateToRoute = { route ->
+                    val topLevel = TopLevelDestination.entries.firstOrNull { it.route == route }
+                    if (topLevel != null) {
+                        onNavigateToTopLevel(topLevel)
+                    } else {
+                        navController.navigate(route) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
         }
 
         composable(route = TopLevelDestination.WASTE_ENTRY.route) {
@@ -84,6 +105,63 @@ fun HomeManagementNavHost(
                 onClearAllWasteEntries = settingsViewModel::clearAllWasteEntries,
                 snackbarHostState = snackbarHostState,
                 onMessageShown = settingsViewModel::consumeMessage
+            )
+        }
+
+        composable(route = Routes.SEGREGATION) {
+            val segregationViewModel: SegregationViewModel = viewModel(
+                factory = SegregationViewModel.factory(container)
+            )
+            SegregationScreen(items = segregationViewModel.items)
+        }
+
+        composable(route = Routes.COMPOST_SETUP) {
+            val compostSetupViewModel: CompostSetupViewModel = viewModel(
+                factory = CompostSetupViewModel.factory(container)
+            )
+            val uiState by compostSetupViewModel.uiState.collectAsStateWithLifecycle()
+            CompostSetupScreen(
+                uiState = uiState,
+                onBinNameChange = compostSetupViewModel::onBinNameChange,
+                onBinTypeSelected = compostSetupViewModel::onBinTypeSelected,
+                onCapacityChange = compostSetupViewModel::onCapacityChange,
+                onStartDateSelected = compostSetupViewModel::onStartDateSelected,
+                onStartBatch = compostSetupViewModel::startBatch,
+                onRequestCompleteBatch = compostSetupViewModel::requestCompleteActiveBatch,
+                onDismissCompleteDialog = compostSetupViewModel::dismissCompleteDialog,
+                onCompostedWeightChange = compostSetupViewModel::onCompostedWeightChange,
+                onConfirmCompleteBatch = compostSetupViewModel::confirmCompleteActiveBatch,
+                onDeleteBatch = compostSetupViewModel::deleteBatch,
+                snackbarHostState = snackbarHostState,
+                onMessageShown = compostSetupViewModel::consumeMessage
+            )
+        }
+
+        composable(route = Routes.PROGRESS) {
+            val compostProgressViewModel: CompostProgressViewModel = viewModel(
+                factory = CompostProgressViewModel.factory(container)
+            )
+            val uiState by compostProgressViewModel.uiState.collectAsStateWithLifecycle()
+            CompostProgressScreen(
+                uiState = uiState,
+                onNavigateToSetup = {
+                    navController.navigate(Routes.COMPOST_SETUP) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(route = Routes.TIPS) {
+            val tipsViewModel: TipsViewModel = viewModel(
+                factory = TipsViewModel.factory(container)
+            )
+            TipsScreen(
+                dailyTip = tipsViewModel.dailyTip,
+                allTips = tipsViewModel.allTips,
+                onOpenCompostGuide = {
+                    onNavigateToTopLevel(TopLevelDestination.COMPOST_GUIDE)
+                }
             )
         }
     }

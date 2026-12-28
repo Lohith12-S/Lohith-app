@@ -13,13 +13,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.homemanagement.composting.R
 import com.homemanagement.composting.ui.components.icons.AppIcon
+import com.homemanagement.composting.ui.components.icons.AppIconButton
 import com.homemanagement.composting.ui.components.icons.AppIcons
 import com.homemanagement.composting.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeTopAppBar(
-    title: String? = null
+    title: String? = null,
+    onNavigateBack: (() -> Unit)? = null
 ) {
     val displayTitle = title ?: stringResource(R.string.app_name)
     TopAppBar(
@@ -28,17 +30,29 @@ fun HomeTopAppBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
-                AppIcon(
-                    imageVector = AppIcons.Eco,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                if (onNavigateBack == null) {
+                    AppIcon(
+                        imageVector = AppIcons.Eco,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(
                     text = displayTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        },
+        navigationIcon = {
+            if (onNavigateBack != null) {
+                AppIconButton(
+                    icon = AppIcons.ArrowBack,
+                    contentDescription = stringResource(R.string.navigate_back),
+                    onClick = onNavigateBack,
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
         },

@@ -2,21 +2,27 @@ package com.homemanagement.composting.ui.components.icons
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Compost
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Recycling
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Yard
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -39,4 +45,10 @@ object AppIcons {
     val Warning: ImageVector = Icons.Rounded.Warning
     val Refresh: ImageVector = Icons.Rounded.Refresh
     val ArrowBack: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack
+    val ChevronRight: ImageVector = Icons.Rounded.ChevronRight
+    val Category: ImageVector = Icons.Rounded.Category
+    val Yard: ImageVector = Icons.Rounded.Yard
+    val TrendingUp: ImageVector = Icons.AutoMirrored.Rounded.TrendingUp
+    val Lightbulb: ImageVector = Icons.Rounded.Lightbulb
+    val Public: ImageVector = Icons.Rounded.Public
 }
