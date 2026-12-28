@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [85276f0] - 2026-12-28 21:54:33 IST
+
+- **Progression**: `c980bfa` --> `85276f0`
+- **Old Commit Hash**: `c980bfa`
+- **New Commit Hash**: `85276f0`
+- **Timestamp (IST)**: `2026-12-28 21:54:33 IST`
+- **Commit Message**: `Prompt 06: Room database entities, DAOs, repositories and migrations`
+
+### Progression Summary
+Upgraded the Room database to version 3 with WasteEntryEntity (category, quantity, date, composting method, notes, status and update timestamp), CompostActivityEntity, CompostReminderEntity and UserSettingsEntity while preserving CompostBatchEntity.
+Added CompostActivityDao, CompostReminderDao, UserSettingsDao and expanded WasteEntryDao and CompostBatchDao with insert, update, delete, Flow retrieval and SQL aggregate queries for totals, category/status groups, date ranges, activity counts/quantities and reminder states.
+Added domain models and repositories for composting activities, reminders and full user settings, made Settings theme and notification preferences Room-backed through an adapter, and switched waste summary and report use cases to Room aggregate queries.
+Added non-destructive MIGRATION_2_3 (rebuilds waste_entries while copying every row, creates new tables, indices and foreign keys), registered MIGRATION_1_2 and MIGRATION_2_3 with no destructive fallback, and exported schema 3.json.
+Added 11 unit tests for waste aggregates, status updates, activity/reminder repository CRUD and aggregates, user settings validation/persistence and settings adapter mapping (40 tests total, all passing; lint 0 errors).
+
+### Keylogger Report
+No keylogger log file exists in setup/keylogger/Windows/logs/ for this session (only .gitkeep is present).
+The keylogger was not built or running, so no keystroke data was recorded.
+Keylogger report reflects the absence of log files, not captured input.
+
+---
+
 ## [f9dbff5] - 2026-12-28 21:43:41 IST
 
 - **Progression**: `82dc7e0` --> `f9dbff5`
