@@ -23,6 +23,12 @@ interface CompostBatchDao {
     @Query("SELECT * FROM compost_batches ORDER BY startDateMillis DESC, id DESC")
     fun observeAll(): Flow<List<CompostBatchEntity>>
 
+    @Query("SELECT * FROM compost_batches ORDER BY startDateMillis DESC, id DESC")
+    suspend fun getAll(): List<CompostBatchEntity>
+
+    @Query("SELECT * FROM compost_batches WHERE id = :id")
+    suspend fun getById(id: Long): CompostBatchEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: CompostBatchEntity): Long
 
@@ -41,4 +47,10 @@ interface CompostBatchDao {
 
     @Query("DELETE FROM compost_batches")
     suspend fun deleteAll()
+
+    @Query("SELECT COUNT(*) FROM compost_batches WHERE status = :status")
+    fun observeCountByStatus(status: String): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(completedWeightKg), 0.0) FROM compost_batches WHERE status = 'COMPLETED'")
+    fun observeTotalCompletedWeight(): Flow<Double>
 }

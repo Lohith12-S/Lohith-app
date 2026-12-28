@@ -1,12 +1,18 @@
 package com.homemanagement.composting.data
 
 import android.content.Context
+import com.homemanagement.composting.data.repository.CompostActivityRepositoryImpl
+import com.homemanagement.composting.data.repository.CompostReminderRepositoryImpl
 import com.homemanagement.composting.data.repository.CompostRepositoryImpl
-import com.homemanagement.composting.data.repository.SettingsRepositoryImpl
+import com.homemanagement.composting.data.repository.RoomSettingsRepository
+import com.homemanagement.composting.data.repository.UserSettingsRepositoryImpl
 import com.homemanagement.composting.data.repository.WasteRepositoryImpl
 import com.homemanagement.composting.database.HomeManagementDatabase
+import com.homemanagement.composting.domain.repository.CompostActivityRepository
+import com.homemanagement.composting.domain.repository.CompostReminderRepository
 import com.homemanagement.composting.domain.repository.CompostRepository
 import com.homemanagement.composting.domain.repository.SettingsRepository
+import com.homemanagement.composting.domain.repository.UserSettingsRepository
 import com.homemanagement.composting.domain.repository.WasteRepository
 import com.homemanagement.composting.notifications.NotificationHelper
 import com.homemanagement.composting.usecase.AddCompostBatchUseCase
@@ -44,17 +50,26 @@ class AppContainer(context: Context) {
     private val compostRepository: CompostRepository =
         CompostRepositoryImpl(database.compostBatchDao())
 
+    val compostActivityRepository: CompostActivityRepository =
+        CompostActivityRepositoryImpl(database.compostActivityDao())
+
+    val compostReminderRepository: CompostReminderRepository =
+        CompostReminderRepositoryImpl(database.compostReminderDao())
+
+    val userSettingsRepository: UserSettingsRepository =
+        UserSettingsRepositoryImpl(database.userSettingsDao())
+
     private val settingsRepository: SettingsRepository =
-        SettingsRepositoryImpl(appContext)
+        RoomSettingsRepository(userSettingsRepository)
 
     val getWasteEntriesUseCase: GetWasteEntriesUseCase =
         GetWasteEntriesUseCase(wasteRepository)
 
     val getWasteSummaryUseCase: GetWasteSummaryUseCase =
-        GetWasteSummaryUseCase(getWasteEntriesUseCase)
+        GetWasteSummaryUseCase(wasteRepository)
 
     val getWasteReportUseCase: GetWasteReportUseCase =
-        GetWasteReportUseCase(getWasteEntriesUseCase)
+        GetWasteReportUseCase(wasteRepository)
 
     val addWasteEntryUseCase: AddWasteEntryUseCase =
         AddWasteEntryUseCase(wasteRepository)

@@ -279,9 +279,7 @@ class CompostUseCasesTest {
         entries: List<WasteEntry>,
         compostRepository: CompostRepository
     ): GetDashboardDataUseCase = GetDashboardDataUseCase(
-        getWasteSummary = GetWasteSummaryUseCase(
-            GetWasteEntriesUseCase(DashboardFakeWasteRepository(entries))
-        ),
+        getWasteSummary = GetWasteSummaryUseCase(DashboardFakeWasteRepository(entries)),
         getCompostOverview = GetCompostOverviewUseCase(compostRepository),
         getDailyTip = GetDailyTipUseCase()
     )

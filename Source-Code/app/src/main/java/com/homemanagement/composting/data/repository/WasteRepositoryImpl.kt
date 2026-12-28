@@ -3,7 +3,12 @@ package com.homemanagement.composting.data.repository
 import com.homemanagement.composting.dao.WasteEntryDao
 import com.homemanagement.composting.domain.repository.WasteRepository
 import com.homemanagement.composting.entity.WasteEntryEntity
+import com.homemanagement.composting.model.CompostingMethod
+import com.homemanagement.composting.model.WasteAggregate
+import com.homemanagement.composting.model.WasteCategoryAggregate
 import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteEntryStatus
+import com.homemanagement.composting.model.WasteStatusAggregate
 import com.homemanagement.composting.model.WasteType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -36,6 +41,55 @@ class WasteRepositoryImpl(
     override suspend fun clearAllEntries() {
         wasteEntryDao.deleteAll()
     }
+
+    override fun observeAggregate(): Flow<WasteAggregate> =
+        wasteEntryDao.observeAggregate()
+
+    override fun observeLatestEntry(): Flow<WasteEntry?> =
+        wasteEntryDao.observeLatest().map { it?.toDomain() }
+
+    override fun observeAggregateByCategory(): Flow<List<WasteCategoryAggregate>> =
+        wasteEntryDao.observeAggregateByCategory().map { rows ->
+            rows.map { row ->
+                WasteCategoryAggregate(
+                    wasteType = WasteType.fromStoredValue(row.category),
+                    entryCount = row.entryCount,
+                    totalWeightKg = row.totalWeightKg,
+                    averageWeightKg = row.averageWeightKg
+                )
+            }
+        }
+
+    override fun observeAggregateByStatus(): Flow<List<WasteStatusAggregate>> =
+        wasteEntryDao.observeAggregateByStatus().map { rows ->
+            rows.map { row ->
+                WasteStatusAggregate(
+                    status = WasteEntryStatus.fromStoredValue(row.category),
+                    entryCount = row.entryCount,
+                    totalWeightKg = row.totalWeightKg,
+                    averageWeightKg = row.averageWeightKg
+                )
+            }
+        }
+
+    override fun observeEntriesByCategory(wasteType: WasteType): Flow<List<WasteEntry>> =
+        wasteEntryDao.observeByCategory(wasteType.name)
+            .map { entities -> entities.map { it.toDomain() } }
+
+    override fun observeEntriesByStatus(status: WasteEntryStatus): Flow<List<WasteEntry>> =
+        wasteEntryDao.observeByStatus(status.name)
+            .map { entities -> entities.map { it.toDomain() } }
+
+    override suspend fun getTotalWeightInRange(startMillis: Long, endMillis: Long): Double =
+        wasteEntryDao.getTotalWeightInRange(startMillis, endMillis)
+
+    override suspend fun updateEntryStatus(id: Long, status: WasteEntryStatus) {
+        wasteEntryDao.updateStatus(
+            id = id,
+            status = status.name,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+    }
 }
 
 private fun WasteEntryEntity.toDomain(): WasteEntry = WasteEntry(
@@ -44,7 +98,10 @@ private fun WasteEntryEntity.toDomain(): WasteEntry = WasteEntry(
     weightKg = weightKg,
     dateMillis = dateMillis,
     notes = notes,
-    createdAtMillis = createdAtMillis
+    createdAtMillis = createdAtMillis,
+    compostingMethod = CompostingMethod.fromStoredValue(compostingMethod),
+    status = WasteEntryStatus.fromStoredValue(status),
+    updatedAtMillis = updatedAtMillis
 )
 
 private fun WasteEntry.toEntity(): WasteEntryEntity = WasteEntryEntity(
@@ -53,5 +110,8 @@ private fun WasteEntry.toEntity(): WasteEntryEntity = WasteEntryEntity(
     weightKg = weightKg,
     dateMillis = dateMillis,
     notes = notes,
-    createdAtMillis = createdAtMillis
+    createdAtMillis = createdAtMillis,
+    compostingMethod = compostingMethod.name,
+    status = status.name,
+    updatedAtMillis = if (updatedAtMillis > 0L) updatedAtMillis else createdAtMillis
 )

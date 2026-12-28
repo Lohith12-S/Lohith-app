@@ -9,5 +9,8 @@ data class WasteEntry(
     val weightKg: Double = 0.0,
     val dateMillis: Long = System.currentTimeMillis(),
     val notes: String = "",
-    val createdAtMillis: Long = System.currentTimeMillis()
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val compostingMethod: CompostingMethod = CompostingMethod.COMPOST_BIN,
+    val status: WasteEntryStatus = WasteEntryStatus.LOGGED,
+    val updatedAtMillis: Long = createdAtMillis
 )

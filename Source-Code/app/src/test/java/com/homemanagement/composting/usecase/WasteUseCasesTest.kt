@@ -1,7 +1,9 @@
 package com.homemanagement.composting.usecase
 
 import com.homemanagement.composting.domain.repository.WasteRepository
+import com.homemanagement.composting.model.CompostingMethod
 import com.homemanagement.composting.model.WasteEntry
+import com.homemanagement.composting.model.WasteEntryStatus
 import com.homemanagement.composting.model.WasteType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +34,7 @@ class WasteUseCasesTest {
     @Test
     fun `getWasteSummary aggregates count total weight and latest entry`() = runTest {
         val repository = FakeWasteRepository(sampleEntries)
-        val useCase = GetWasteSummaryUseCase(GetWasteEntriesUseCase(repository))
+        val useCase = GetWasteSummaryUseCase(repository)
 
         val summary = useCase().first()
 
@@ -76,6 +78,55 @@ class WasteUseCasesTest {
     }
 
     @Test
+    fun `addWasteEntry preserves fermenting method and entry status`() = runTest {
+        val repository = FakeWasteRepository()
+        val useCase = AddWasteEntryUseCase(repository)
+        val entry = WasteEntry(
+            wasteType = WasteType.COFFEE_GROUNDS,
+            weightKg = 0.6,
+            dateMillis = 5_000L,
+            notes = "Bokashi bucket",
+            compostingMethod = CompostingMethod.BOKASHI,
+            status = WasteEntryStatus.COMPOSTING
+        )
+
+        val result = useCase(entry)
+
+        assertTrue(result.isSuccess)
+        val saved = repository.getEntry(result.getOrThrow())
+        assertEquals(CompostingMethod.BOKASHI, saved?.compostingMethod)
+        assertEquals(WasteEntryStatus.COMPOSTING, saved?.status)
+        assertEquals("Bokashi bucket", saved?.notes)
+    }
+
+    @Test
+    fun `waste repository exposes aggregates status updates and range totals`() = runTest {
+        val repository = FakeWasteRepository(sampleEntries)
+
+        val aggregate = repository.observeAggregate().first()
+        assertEquals(2, aggregate.entryCount)
+        assertEquals(2.0, aggregate.totalWeightKg, 0.0001)
+        assertEquals(1.0, aggregate.averageWeightKg, 0.0001)
+        assertEquals(0.75, aggregate.minWeightKg, 0.0001)
+        assertEquals(1.25, aggregate.maxWeightKg, 0.0001)
+
+        val categories = repository.observeAggregateByCategory().first()
+        assertEquals(
+            listOf(WasteType.VEGETABLE_SCRAPS, WasteType.FRUIT_PEELS),
+            categories.map { it.wasteType }
+        )
+
+        repository.updateEntryStatus(1L, WasteEntryStatus.COMPOSTED)
+        assertEquals(
+            WasteEntryStatus.COMPOSTED,
+            repository.observeEntriesByStatus(WasteEntryStatus.COMPOSTED).first().single().status
+        )
+
+        assertEquals(0.75, repository.getTotalWeightInRange(1_500L, 2_500L), 0.0001)
+        assertEquals(1.25, repository.getTotalWeightInRange(1_000L, 2_000L), 0.0001)
+    }
+
+    @Test
     fun `deleteWasteEntry removes existing entry`() = runTest {
         val repository = FakeWasteRepository(sampleEntries)
         val useCase = DeleteWasteEntryUseCase(repository)
@@ -107,7 +158,7 @@ class WasteUseCasesTest {
                 dateMillis = 3_000L
             )
         )
-        val useCase = GetWasteReportUseCase(GetWasteEntriesUseCase(repository))
+        val useCase = GetWasteReportUseCase(repository)
 
         val report = useCase().first()
 
