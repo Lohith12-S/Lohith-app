@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Home Management</string>
+    <string name="welcome_message">Smart Home Kitchen Waste Composting</string>
+    <string name="welcome_subtitle">Manage your kitchen waste and compost at home.</string>
+</resources>

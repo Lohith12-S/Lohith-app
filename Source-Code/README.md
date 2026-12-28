@@ -1,20 +1,20 @@
 # Source-Code/
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The Android application (Kotlin + Jetpack Compose) lives here.
+Open this folder in Android Studio, or build from the command line:
 
 ```powershell
 cd Source-Code
-flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+.\gradlew.bat assembleDebug       # builds app\build\outputs\apk\debug\app-debug.apk
+.\gradlew.bat installDebug        # installs on a connected device or emulator
 ```
 
-## Starting a new project here
+## Project details
 
-If this folder is empty, scaffold the app in place:
+- App name: Home Management (Smart Home Kitchen Waste Composting Management)
+- Package / application ID: `com.homemanagement.composting`
+- Minimum SDK: 26 (Android 8.0), target/compile SDK: 35
+- UI: Jetpack Compose + Material Design 3
+- Libraries: Navigation Compose, Room, Coroutines, Flow, ViewModel, WorkManager
 
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
+`local.properties` holds the local Android SDK path and is ignored by Git.
