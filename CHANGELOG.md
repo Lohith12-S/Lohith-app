@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f9dbff5] - 2026-12-28 21:43:41 IST
+
+- **Progression**: `82dc7e0` --> `f9dbff5`
+- **Old Commit Hash**: `82dc7e0`
+- **New Commit Hash**: `f9dbff5`
+- **Timestamp (IST)**: `2026-12-28 21:43:41 IST`
+- **Commit Message**: `Prompt 05: Home dashboard with live composting stats`
+
+### Progression Summary
+Rebuilt the Home screen as a live dashboard with a welcome header and date, total kitchen waste, successfully composted waste, landfill diverted, entries logged, stage, elapsed days, circular and linear progress indicators, and a deterministic daily tip.
+Added six quick-access cards (Waste Entry, Segregation, Composting Setup, Progress, Reports, Tips) wired to real screens with top-bar back navigation.
+Added a Room compost_batches table with a 1-to-2 migration, compost repository, progress calculator, overview/dashboard use cases, and CompostSetup, CompostProgress, Segregation and Tips ViewModels.
+Implemented Composting Setup (create, complete and delete batches with date picker and validation), Progress (stage timeline and history), Segregation guide and Tips screens, with zero and empty states backed entirely by Room data.
+Added 16 new unit tests for progress stages, compost use cases, dashboard aggregation, daily tips, segregation guide, date picker conversion and secondary routes (29 tests total, all passing; lint 0 errors).
+
+### Keylogger Report
+No keylogger log file exists in setup/keylogger/Windows/logs/ for this session (only .gitkeep is present).
+The keylogger was not built or running, so no keystroke data was recorded.
+Keylogger report reflects the absence of log files, not captured input.
+
+---
+
 ## [195e952] - 2026-12-28 21:31:52 IST
 
 - **Progression**: `9c577c8` --> `195e952`
