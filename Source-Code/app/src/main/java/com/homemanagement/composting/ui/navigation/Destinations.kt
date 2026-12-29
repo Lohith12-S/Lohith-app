@@ -23,6 +23,7 @@ object Routes {
     const val COMPOST_SETUP_GUIDE = "compost_setup_guide"
     const val COMPOSTING_METHODS = "composting_methods"
     const val PROGRESS = "progress"
+    const val MAINTENANCE_CHECKLIST = "maintenance_checklist"
     const val TIPS = "tips"
     const val WASTE_HISTORY = "waste_history"
 }
@@ -86,6 +87,7 @@ fun secondaryRouteTitleRes(route: String?): Int? = when (route) {
     Routes.COMPOST_SETUP_GUIDE -> R.string.setup_guide_title
     Routes.COMPOSTING_METHODS -> R.string.methods_title
     Routes.PROGRESS -> R.string.progress_title
+    Routes.MAINTENANCE_CHECKLIST -> R.string.maintenance_title
     Routes.TIPS -> R.string.tips_title
     Routes.WASTE_HISTORY -> R.string.waste_history_title
     else -> null

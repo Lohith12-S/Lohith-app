@@ -16,6 +16,7 @@ import com.homemanagement.composting.ui.screens.CompostSetupScreen
 import com.homemanagement.composting.ui.screens.CompostingMethodsScreen
 import com.homemanagement.composting.ui.screens.CompostingSetupGuideScreen
 import com.homemanagement.composting.ui.screens.HomeScreen
+import com.homemanagement.composting.ui.screens.MaintenanceChecklistScreen
 import com.homemanagement.composting.ui.screens.ReportsScreen
 import com.homemanagement.composting.ui.screens.SegregationScreen
 import com.homemanagement.composting.ui.screens.SettingsScreen
@@ -28,6 +29,7 @@ import com.homemanagement.composting.viewmodel.CompostSetupGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupViewModel
 import com.homemanagement.composting.viewmodel.CompostingMethodsViewModel
 import com.homemanagement.composting.viewmodel.HomeViewModel
+import com.homemanagement.composting.viewmodel.MaintenanceChecklistViewModel
 import com.homemanagement.composting.viewmodel.ReportsViewModel
 import com.homemanagement.composting.viewmodel.SegregationViewModel
 import com.homemanagement.composting.viewmodel.SettingsViewModel
@@ -54,6 +56,11 @@ fun HomeManagementNavHost(
     )
     val methodsState by methodsViewModel.uiState.collectAsStateWithLifecycle()
     val preferredMethodName = methodsState.savedGuide?.title ?: methodsState.savedMethod.displayName
+
+    val maintenanceViewModel: MaintenanceChecklistViewModel = viewModel(
+        factory = MaintenanceChecklistViewModel.factory(container)
+    )
+    val maintenanceState by maintenanceViewModel.uiState.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
@@ -281,7 +288,39 @@ fun HomeManagementNavHost(
                 onDismissResetCycle = compostProgressViewModel::dismissResetCycle,
                 onConfirmResetCycle = compostProgressViewModel::confirmResetCycle,
                 snackbarHostState = snackbarHostState,
-                onMessageShown = compostProgressViewModel::consumeMessage
+                onMessageShown = compostProgressViewModel::consumeMessage,
+                maintenanceCompletedCount = maintenanceState.completedCount,
+                maintenanceTotalCount = maintenanceState.totalCount,
+                onOpenMaintenance = {
+                    navController.navigate(Routes.MAINTENANCE_CHECKLIST) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(route = Routes.MAINTENANCE_CHECKLIST) {
+            MaintenanceChecklistScreen(
+                uiState = maintenanceState,
+                onOpenProgressTracker = {
+                    navController.navigate(Routes.PROGRESS) {
+                        launchSingleTop = true
+                    }
+                },
+                onFilterSelected = maintenanceViewModel::onFilterSelected,
+                onOpenLogDialog = maintenanceViewModel::openLogDialog,
+                onOpenEditDialog = maintenanceViewModel::openEditDialog,
+                onDismissDialog = maintenanceViewModel::dismissDialog,
+                onDialogStatusSelected = maintenanceViewModel::onDialogStatusSelected,
+                onDialogDateSelected = maintenanceViewModel::onDialogDateSelected,
+                onDialogNotesChange = maintenanceViewModel::onDialogNotesChange,
+                onSaveDialog = maintenanceViewModel::saveDialogEntry,
+                onQuickComplete = maintenanceViewModel::quickComplete,
+                onRequestDelete = maintenanceViewModel::requestDelete,
+                onDismissDelete = maintenanceViewModel::dismissDelete,
+                onConfirmDelete = maintenanceViewModel::confirmDelete,
+                snackbarHostState = snackbarHostState,
+                onMessageShown = maintenanceViewModel::consumeMessage
             )
         }
 

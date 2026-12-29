@@ -40,6 +40,7 @@ class NavigationDestinationsTest {
             Routes.COMPOST_SETUP_GUIDE,
             Routes.COMPOSTING_METHODS,
             Routes.PROGRESS,
+            Routes.MAINTENANCE_CHECKLIST,
             Routes.TIPS,
             Routes.WASTE_HISTORY
         )

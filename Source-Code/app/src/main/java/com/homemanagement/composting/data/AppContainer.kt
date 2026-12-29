@@ -29,6 +29,7 @@ import com.homemanagement.composting.usecase.GetCompostGuideUseCase
 import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
 import com.homemanagement.composting.usecase.GetCompostSetupGuideUseCase
 import com.homemanagement.composting.usecase.GetCompostingMethodsGuideUseCase
+import com.homemanagement.composting.usecase.GetMaintenanceChecklistUseCase
 import com.homemanagement.composting.usecase.GetDailyTipUseCase
 import com.homemanagement.composting.usecase.GetDashboardDataUseCase
 import com.homemanagement.composting.usecase.GetSegregationGuideUseCase
@@ -125,6 +126,9 @@ class AppContainer(context: Context) {
 
     val getCompostingMethodsGuideUseCase: GetCompostingMethodsGuideUseCase =
         GetCompostingMethodsGuideUseCase()
+
+    val getMaintenanceChecklistUseCase: GetMaintenanceChecklistUseCase =
+        GetMaintenanceChecklistUseCase()
 
     val getAppSettingsUseCase: GetAppSettingsUseCase =
         GetAppSettingsUseCase(settingsRepository)

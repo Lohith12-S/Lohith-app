@@ -193,6 +193,54 @@
     <string name="segregation_habit_doubt_title">When in doubt, leave it out</string>
     <string name="segregation_habit_doubt_body">If it is oily, plastic, treated or chemical, keep it out of basic compost.</string>
 
+    <!-- Maintenance checklist screen (Prompt 13) -->
+    <string name="maintenance_title">Maintenance checklist</string>
+    <string name="maintenance_subtitle">Track routine moisture, airflow, turning, browns, odours, pests, decomposition and maturity checks in Room.</string>
+    <string name="maintenance_active_cycle_label">Linked cycle: %1$s</string>
+    <string name="maintenance_active_cycle_meta">%1$s · %2$d days elapsed</string>
+    <string name="maintenance_no_cycle_title">No active compost cycle</string>
+    <string name="maintenance_no_cycle_body">Checks are still saved locally. Start a cycle in the Progress Tracker to link logs and sync turning dates automatically.</string>
+    <string name="maintenance_open_tracker">Open tracker</string>
+    <string name="maintenance_progress_title">Routine check status</string>
+    <string name="maintenance_progress_summary">%1$d of %2$d checks completed</string>
+    <string name="maintenance_moisture_title">Wrung-out-sponge moisture guide</string>
+    <string name="maintenance_moisture_subtitle">Healthy compost stays damp—not dry and not dripping.</string>
+    <string name="maintenance_moisture_dry">Too dry</string>
+    <string name="maintenance_moisture_ideal">Wrung-out sponge</string>
+    <string name="maintenance_moisture_wet">Too wet</string>
+    <string name="maintenance_moisture_sponge_body">Squeeze a handful from the center of the pile. It should feel cool and damp and release at most 1–2 drops of water.</string>
+    <string name="maintenance_moisture_excess_title">Problems from excessive moisture</string>
+    <string name="maintenance_moisture_excess_body">Too much water pushes out oxygen, compacts the pile into slimy clumps, triggers sour or rotten-egg odours, attracts flies, slows breakdown and leaches nutrients.</string>
+    <string name="maintenance_moisture_adjust_title">Safe moisture adjustment</string>
+    <string name="maintenance_moisture_fix_wet">Too wet: fold in dry absorbent browns (shredded plain cardboard, dry leaves, straw or coco coir), fluff for airflow, clear drainage holes and shield from rain. Pause wet greens until balanced.</string>
+    <string name="maintenance_moisture_fix_dry">Too dry: sprinkle or mist small amounts of water while turning, add chopped moist greens and keep the cover on to reduce evaporation. Avoid soaking with a hose.</string>
+    <string name="maintenance_checks_title">Routine checks</string>
+    <string name="maintenance_checks_subtitle">Tap quick-complete for today or log status, date and notes.</string>
+    <string name="maintenance_not_logged">Not logged yet</string>
+    <string name="maintenance_last_logged">Last: %1$s</string>
+    <string name="maintenance_quick_done_desc">Quick mark %1$s completed today</string>
+    <string name="maintenance_log_button">Log check</string>
+    <string name="maintenance_update_button">Update</string>
+    <string name="maintenance_history_title">Maintenance history</string>
+    <string name="maintenance_history_subtitle">Filter past records or tap an entry to edit status, date or notes.</string>
+    <string name="maintenance_filter_all">All</string>
+    <string name="maintenance_no_history">No maintenance checks recorded yet. Complete your first check above to build your history.</string>
+    <string name="maintenance_no_filter_matches">No records match the selected check type.</string>
+    <string name="maintenance_dialog_log_title">Log %1$s check</string>
+    <string name="maintenance_dialog_edit_title">Edit %1$s check</string>
+    <string name="maintenance_dialog_status_label">Status</string>
+    <string name="maintenance_dialog_date_label">Check date</string>
+    <string name="maintenance_dialog_notes_label">Notes (optional)</string>
+    <string name="maintenance_dialog_notes_placeholder">e.g. Felt damp like a wrung-out sponge</string>
+    <string name="maintenance_dialog_save">Save record</string>
+    <string name="maintenance_delete_title">Delete maintenance record?</string>
+    <string name="maintenance_delete_message">This record will be permanently removed from your Room maintenance history.</string>
+    <string name="maintenance_delete_desc">Delete maintenance record</string>
+    <string name="maintenance_edit_desc">Edit maintenance record</string>
+    <string name="maintenance_entry_card_title">Maintenance checklist</string>
+    <string name="maintenance_entry_card_progress">%1$d of %2$d checks completed</string>
+    <string name="maintenance_entry_card_body">Log moisture, airflow, turning, browns, odours, pests, decomposition and maturity checks with notes and history.</string>
+
     <!-- Composting methods screen (Prompt 11) -->
     <string name="methods_title">Composting methods</string>
     <string name="methods_subtitle">Compare compost bin, bucket composting, vermicomposting and terrace composting, then save the method that fits your home.</string>

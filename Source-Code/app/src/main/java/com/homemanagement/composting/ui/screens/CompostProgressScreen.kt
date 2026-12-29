@@ -114,6 +114,9 @@ fun CompostProgressScreen(
     onConfirmResetCycle: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMessageShown: () -> Unit = {},
+    maintenanceCompletedCount: Int = 0,
+    maintenanceTotalCount: Int = 8,
+    onOpenMaintenance: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     LaunchedEffect(uiState.message) {
@@ -228,6 +231,11 @@ fun CompostProgressScreen(
                             onStartCycle = onOpenStartCycle,
                             onNavigateToSetup = onNavigateToSetup
                         )
+                        MaintenanceChecklistEntryCard(
+                            completedCount = maintenanceCompletedCount,
+                            totalCount = maintenanceTotalCount,
+                            onOpenMaintenance = onOpenMaintenance
+                        )
                     } else {
                         ActiveCycleProgressCard(
                             batch = activeBatch,
@@ -244,6 +252,12 @@ fun CompostProgressScreen(
                             stage = uiState.activeCycleStage,
                             elapsedDays = overview.elapsedDays,
                             daysSinceLastTurn = uiState.daysSinceLastTurn
+                        )
+
+                        MaintenanceChecklistEntryCard(
+                            completedCount = maintenanceCompletedCount,
+                            totalCount = maintenanceTotalCount,
+                            onOpenMaintenance = onOpenMaintenance
                         )
 
                         CycleStageSelectorCard(
