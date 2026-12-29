@@ -23,6 +23,7 @@ import com.homemanagement.composting.ui.screens.SettingsScreen
 import com.homemanagement.composting.ui.screens.TipsScreen
 import com.homemanagement.composting.ui.screens.WasteEntryScreen
 import com.homemanagement.composting.ui.screens.WasteHistoryScreen
+import com.homemanagement.composting.ui.screens.WasteReductionScreen
 import com.homemanagement.composting.viewmodel.CompostGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostProgressViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupGuideViewModel
@@ -36,6 +37,7 @@ import com.homemanagement.composting.viewmodel.SettingsViewModel
 import com.homemanagement.composting.viewmodel.TipsViewModel
 import com.homemanagement.composting.viewmodel.WasteEntryViewModel
 import com.homemanagement.composting.viewmodel.WasteHistoryViewModel
+import com.homemanagement.composting.viewmodel.WasteReductionViewModel
 
 @Composable
 fun HomeManagementNavHost(
@@ -61,6 +63,11 @@ fun HomeManagementNavHost(
         factory = MaintenanceChecklistViewModel.factory(container)
     )
     val maintenanceState by maintenanceViewModel.uiState.collectAsStateWithLifecycle()
+
+    val wasteReductionViewModel: WasteReductionViewModel = viewModel(
+        factory = WasteReductionViewModel.factory(container)
+    )
+    val wasteReductionState by wasteReductionViewModel.uiState.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
@@ -175,7 +182,30 @@ fun HomeManagementNavHost(
                 factory = ReportsViewModel.factory(container)
             )
             val uiState by reportsViewModel.uiState.collectAsStateWithLifecycle()
-            ReportsScreen(uiState = uiState)
+            ReportsScreen(
+                uiState = uiState,
+                reductionMetrics = wasteReductionState.summary.total,
+                onOpenWasteReduction = {
+                    navController.navigate(Routes.WASTE_REDUCTION) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(route = Routes.WASTE_REDUCTION) {
+            WasteReductionScreen(
+                uiState = wasteReductionState,
+                onFilterSelected = wasteReductionViewModel::onFilterSelected,
+                onCustomStartDateSelected = wasteReductionViewModel::onCustomStartDateSelected,
+                onCustomEndDateSelected = wasteReductionViewModel::onCustomEndDateSelected,
+                onClearFilters = wasteReductionViewModel::clearFilters,
+                onOpenWasteHistory = {
+                    navController.navigate(Routes.WASTE_HISTORY) {
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable(route = TopLevelDestination.SETTINGS.route) {

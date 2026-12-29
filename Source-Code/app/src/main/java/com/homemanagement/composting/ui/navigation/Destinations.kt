@@ -26,6 +26,7 @@ object Routes {
     const val MAINTENANCE_CHECKLIST = "maintenance_checklist"
     const val TIPS = "tips"
     const val WASTE_HISTORY = "waste_history"
+    const val WASTE_REDUCTION = "waste_reduction"
 }
 
 /**
@@ -90,6 +91,7 @@ fun secondaryRouteTitleRes(route: String?): Int? = when (route) {
     Routes.MAINTENANCE_CHECKLIST -> R.string.maintenance_title
     Routes.TIPS -> R.string.tips_title
     Routes.WASTE_HISTORY -> R.string.waste_history_title
+    Routes.WASTE_REDUCTION -> R.string.reduction_title
     else -> null
 }
 

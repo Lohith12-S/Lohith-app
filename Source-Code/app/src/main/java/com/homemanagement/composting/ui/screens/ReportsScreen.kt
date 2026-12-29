@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.homemanagement.composting.R
+import com.homemanagement.composting.domain.ReductionMetrics
 import com.homemanagement.composting.model.WasteReport
 import com.homemanagement.composting.model.WasteType
 import com.homemanagement.composting.model.WasteTypeBreakdown
@@ -40,7 +41,9 @@ import kotlin.math.roundToInt
 @Composable
 fun ReportsScreen(
     uiState: ReportsUiState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reductionMetrics: ReductionMetrics = ReductionMetrics(),
+    onOpenWasteReduction: () -> Unit = {}
 ) {
     ResponsiveContent(
         modifier = modifier.fillMaxSize()
@@ -62,6 +65,11 @@ fun ReportsScreen(
                 text = stringResource(R.string.reports_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            WasteReductionEntryCard(
+                totalMetrics = reductionMetrics,
+                onOpenCalculator = onOpenWasteReduction
             )
 
             when {

@@ -53,7 +53,7 @@ class AppContainer(context: Context) {
     private val database: HomeManagementDatabase =
         HomeManagementDatabase.getInstance(appContext)
 
-    private val wasteRepository: WasteRepository =
+    val wasteRepository: WasteRepository =
         WasteRepositoryImpl(database.wasteEntryDao())
 
     val compostRepository: CompostRepository =

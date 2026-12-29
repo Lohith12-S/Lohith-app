@@ -429,6 +429,44 @@
     <string name="compost_guide_title">Composting guide</string>
     <string name="compost_guide_subtitle">Simple steps and tips for composting kitchen waste at home.</string>
 
+    <!-- Waste reduction calculator screen (Prompt 15) -->
+    <string name="reduction_title">Waste reduction calculator</string>
+    <string name="reduction_subtitle">Estimates derived strictly from actual Room waste records in kilograms. Only entries marked successfully composted count as reduced.</string>
+    <string name="reduction_periods_title">Confirmed composted estimates</string>
+    <string name="reduction_periods_subtitle">Calculated only from unique records marked Composted (never double-counted with batch harvest weights).</string>
+    <string name="reduction_daily">Today</string>
+    <string name="reduction_weekly">This week</string>
+    <string name="reduction_monthly">This month</string>
+    <string name="reduction_total">All time</string>
+    <string name="reduction_filter_title">Date filter</string>
+    <string name="reduction_filter_subtitle">Filter confirmed composted waste, unconfirmed waste and landfill reduction estimate.</string>
+    <string name="reduction_from_date">From</string>
+    <string name="reduction_to_date">To</string>
+    <string name="reduction_any_date">Any date</string>
+    <string name="reduction_clear_filter">Reset filter</string>
+    <string name="reduction_estimate_title">Landfill reduction estimate</string>
+    <string name="reduction_estimate_badge">Estimate</string>
+    <string name="reduction_no_denominator">Unavailable — no recorded total-waste entries in this date range.</string>
+    <string name="reduction_denominator_formula">Formula: confirmed composted (%1$s) ÷ recorded total (%2$s)</string>
+    <string name="reduction_confirmed_label">Successfully composted (confirmed)</string>
+    <string name="reduction_unconfirmed_label">Unconfirmed waste (logged / composting)</string>
+    <string name="reduction_disposed_label">Recorded as disposed</string>
+    <string name="reduction_recorded_total_label">Total recorded waste (denominator)</string>
+    <plurals name="reduction_entry_count">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="reduction_breakdown_title">Confirmed composted breakdown</string>
+    <string name="reduction_no_confirmed">No entries marked successfully composted in this range yet.</string>
+    <string name="reduction_transparency_title">Transparent estimates &amp; limits</string>
+    <string name="reduction_transparency_body">All figures are kilogram estimates based solely on your logged Room entries. Duplicate IDs and archived records are excluded, and batch harvest totals are never added on top of entries to avoid double counting. Carbon/CO₂ savings are intentionally not shown because actual emissions depend heavily on local landfill conditions.</string>
+    <string name="reduction_manage_history">Edit or confirm entries in Waste History</string>
+    <string name="reduction_entry_card_title">Waste reduction calculator</string>
+    <string name="reduction_entry_card_body">View daily, weekly, monthly and total confirmed composted kg, unconfirmed waste and landfill reduction estimates.</string>
+    <string name="reduction_entry_card_metric">Confirmed: %1$s · Unconfirmed: %2$s</string>
+    <string name="reduction_entry_card_pct">Est. reduction: %1$s%%</string>
+    <string name="reduction_entry_card_no_pct">Est. reduction: —</string>
+
     <!-- Reports screen -->
     <string name="reports_title">Waste reports</string>
     <string name="reports_subtitle">A quick look at the waste you have logged.</string>
