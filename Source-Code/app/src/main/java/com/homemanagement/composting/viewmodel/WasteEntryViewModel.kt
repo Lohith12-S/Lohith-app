@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.homemanagement.composting.data.AppContainer
+import com.homemanagement.composting.domain.repository.UserSettingsRepository
 import com.homemanagement.composting.model.CompostingMethod
 import com.homemanagement.composting.model.WasteEntry
 import com.homemanagement.composting.model.WasteEntryStatus
@@ -14,6 +15,7 @@ import com.homemanagement.composting.usecase.AddWasteEntryUseCase
 import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetWasteEntriesUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.InputUtils
 import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,13 +41,33 @@ private data class WasteEntryForm(
 class WasteEntryViewModel(
     getWasteEntries: GetWasteEntriesUseCase,
     private val addWasteEntry: AddWasteEntryUseCase,
-    private val deleteWasteEntry: DeleteWasteEntryUseCase
+    private val deleteWasteEntry: DeleteWasteEntryUseCase,
+    private val userSettingsRepository: UserSettingsRepository? = null
 ) : ViewModel() {
 
     private val form = MutableStateFlow(WasteEntryForm())
     private val message = MutableStateFlow<String?>(null)
     private val isSaving = MutableStateFlow(false)
     private val deletingIds = MutableStateFlow<Set<Long>>(emptySet())
+    private var hasUserPickedMethod = false
+
+    init {
+        userSettingsRepository?.let { repo ->
+            viewModelScope.launch {
+                try {
+                    repo.userSettings.collect { settings ->
+                        if (!hasUserPickedMethod) {
+                            form.update { it.copy(compostingMethod = settings.defaultCompostingMethod) }
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    // Keep current form method if reading default preference fails.
+                }
+            }
+        }
+    }
 
     val uiState: StateFlow<WasteEntryUiState> = combine(
         getWasteEntries(),
@@ -97,7 +119,7 @@ class WasteEntryViewModel(
             }
             return
         }
-        val sanitized = sanitizeDecimalInput(trimmed).take(6)
+        val sanitized = InputUtils.sanitizeDecimalInput(trimmed, maxLength = 6)
         form.update { it.copy(weightInput = sanitized, weightError = null) }
     }
 
@@ -110,6 +132,7 @@ class WasteEntryViewModel(
     }
 
     fun onCompostingMethodSelected(method: CompostingMethod) {
+        hasUserPickedMethod = true
         form.update { it.copy(compostingMethod = method) }
     }
 
@@ -205,17 +228,6 @@ class WasteEntryViewModel(
         message.value = null
     }
 
-    private fun sanitizeDecimalInput(input: String): String =
-        input.filter { it in '0'..'9' || it == '.' }.let { value ->
-            val firstDot = value.indexOf('.')
-            if (firstDot == -1) {
-                value
-            } else {
-                value.substring(0, firstDot + 1) +
-                    value.substring(firstDot + 1).filter { it != '.' }
-            }
-        }
-
     companion object {
         const val MIN_QUANTITY_KG = 0.01
         const val MAX_QUANTITY_KG = 100.0
@@ -225,7 +237,8 @@ class WasteEntryViewModel(
                 WasteEntryViewModel(
                     getWasteEntries = container.getWasteEntriesUseCase,
                     addWasteEntry = container.addWasteEntryUseCase,
-                    deleteWasteEntry = container.deleteWasteEntryUseCase
+                    deleteWasteEntry = container.deleteWasteEntryUseCase,
+                    userSettingsRepository = container.userSettingsRepository
                 )
             }
         }

@@ -38,12 +38,26 @@
     <string name="quick_segregation_desc">Greens, browns and what to avoid</string>
     <string name="quick_compost_setup_title">Composting Setup</string>
     <string name="quick_compost_setup_desc">Start and manage bins</string>
+    <string name="quick_setup_guide_title">Setup Guide</string>
+    <string name="quick_setup_guide_desc">9-step checklist guide</string>
+    <string name="quick_methods_title">Methods</string>
+    <string name="quick_methods_desc">Compare &amp; pick a method</string>
     <string name="quick_progress_title">Progress</string>
     <string name="quick_progress_desc">Stage, days and compost history</string>
+    <string name="quick_maintenance_title">Maintenance</string>
+    <string name="quick_maintenance_desc">Moisture, air and care checks</string>
+    <string name="quick_calculator_title">Calculator</string>
+    <string name="quick_calculator_desc">Waste reduction estimates</string>
     <string name="quick_reports_title">Reports</string>
     <string name="quick_reports_desc">Totals and waste breakdown</string>
+    <string name="quick_charts_title">Charts</string>
+    <string name="quick_charts_desc">Visual bars and donut charts</string>
     <string name="quick_tips_title">Tips</string>
-    <string name="quick_tips_desc">Daily advice and best practices</string>
+    <string name="quick_tips_desc">Daily advice and favourites</string>
+    <string name="quick_reminders_title">Reminders</string>
+    <string name="quick_reminders_desc">Recurring notifications</string>
+    <string name="quick_settings_title">Settings</string>
+    <string name="quick_settings_desc">Preferences, privacy and reset</string>
 
     <plurals name="days_count">
         <item quantity="one">%d day</item>

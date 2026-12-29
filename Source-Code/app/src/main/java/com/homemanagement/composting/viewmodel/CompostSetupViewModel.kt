@@ -14,6 +14,7 @@ import com.homemanagement.composting.usecase.CompleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.DeleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.InputUtils
 import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -97,7 +98,7 @@ class CompostSetupViewModel(
     }
 
     fun onCapacityChange(input: String) {
-        form.update { it.copy(capacityInput = sanitizeDecimalInput(input), capacityError = null) }
+        form.update { it.copy(capacityInput = InputUtils.sanitizeDecimalInput(input), capacityError = null) }
     }
 
     fun onStartDateSelected(localStartOfDayMillis: Long) {
@@ -194,7 +195,7 @@ class CompostSetupViewModel(
     fun onCompostedWeightChange(input: String) {
         form.update {
             it.copy(
-                compostedWeightInput = sanitizeDecimalInput(input),
+                compostedWeightInput = InputUtils.sanitizeDecimalInput(input),
                 compostedWeightError = null
             )
         }
@@ -256,17 +257,6 @@ class CompostSetupViewModel(
     fun consumeMessage() {
         message.value = null
     }
-
-    private fun sanitizeDecimalInput(input: String): String =
-        input.filter { it.isDigit() || it == '.' }.let { value ->
-            val firstDot = value.indexOf('.')
-            if (firstDot == -1) {
-                value
-            } else {
-                value.substring(0, firstDot + 1) +
-                    value.substring(firstDot + 1).filter { it != '.' }
-            }
-        }.take(7)
 
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {

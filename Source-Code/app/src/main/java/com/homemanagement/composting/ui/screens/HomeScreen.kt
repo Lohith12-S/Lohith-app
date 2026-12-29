@@ -466,10 +466,22 @@ private fun QuickAccessSection(onNavigateToRoute: (String) -> Unit) {
             route = Routes.SEGREGATION
         ),
         QuickAction(
+            titleRes = R.string.quick_setup_guide_title,
+            descriptionRes = R.string.quick_setup_guide_desc,
+            icon = AppIcons.Checklist,
+            route = Routes.COMPOST_SETUP_GUIDE
+        ),
+        QuickAction(
             titleRes = R.string.quick_compost_setup_title,
             descriptionRes = R.string.quick_compost_setup_desc,
             icon = AppIcons.Yard,
             route = Routes.COMPOST_SETUP
+        ),
+        QuickAction(
+            titleRes = R.string.quick_methods_title,
+            descriptionRes = R.string.quick_methods_desc,
+            icon = AppIcons.Compost,
+            route = Routes.COMPOSTING_METHODS
         ),
         QuickAction(
             titleRes = R.string.quick_progress_title,
@@ -478,16 +490,46 @@ private fun QuickAccessSection(onNavigateToRoute: (String) -> Unit) {
             route = Routes.PROGRESS
         ),
         QuickAction(
-            titleRes = R.string.quick_reports_title,
-            descriptionRes = R.string.quick_reports_desc,
-            icon = AppIcons.BarChart,
-            route = Routes.REPORTS
+            titleRes = R.string.quick_maintenance_title,
+            descriptionRes = R.string.quick_maintenance_desc,
+            icon = AppIcons.WaterDrop,
+            route = Routes.MAINTENANCE_CHECKLIST
         ),
         QuickAction(
             titleRes = R.string.quick_tips_title,
             descriptionRes = R.string.quick_tips_desc,
             icon = AppIcons.Lightbulb,
             route = Routes.TIPS
+        ),
+        QuickAction(
+            titleRes = R.string.quick_calculator_title,
+            descriptionRes = R.string.quick_calculator_desc,
+            icon = AppIcons.Recycling,
+            route = Routes.WASTE_REDUCTION
+        ),
+        QuickAction(
+            titleRes = R.string.quick_reports_title,
+            descriptionRes = R.string.quick_reports_desc,
+            icon = AppIcons.BarChart,
+            route = Routes.REPORTS
+        ),
+        QuickAction(
+            titleRes = R.string.quick_charts_title,
+            descriptionRes = R.string.quick_charts_desc,
+            icon = AppIcons.Eco,
+            route = Routes.CHARTS
+        ),
+        QuickAction(
+            titleRes = R.string.quick_reminders_title,
+            descriptionRes = R.string.quick_reminders_desc,
+            icon = AppIcons.Notifications,
+            route = Routes.REMINDERS
+        ),
+        QuickAction(
+            titleRes = R.string.quick_settings_title,
+            descriptionRes = R.string.quick_settings_desc,
+            icon = AppIcons.Settings,
+            route = Routes.SETTINGS
         )
     )
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {

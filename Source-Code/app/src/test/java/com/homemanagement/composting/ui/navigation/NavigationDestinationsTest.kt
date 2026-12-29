@@ -63,13 +63,20 @@ class NavigationDestinationsTest {
             Routes.WASTE_ENTRY,
             Routes.WASTE_HISTORY,
             Routes.SEGREGATION,
+            Routes.COMPOST_SETUP_GUIDE,
             Routes.COMPOST_SETUP,
+            Routes.COMPOSTING_METHODS,
             Routes.PROGRESS,
+            Routes.MAINTENANCE_CHECKLIST,
+            Routes.TIPS,
+            Routes.WASTE_REDUCTION,
             Routes.REPORTS,
-            Routes.TIPS
+            Routes.CHARTS,
+            Routes.REMINDERS,
+            Routes.SETTINGS
         )
 
-        assertEquals(7, quickAccessRoutes.toSet().size)
-        assertEquals(7, quickAccessRoutes.size)
+        assertEquals(14, quickAccessRoutes.toSet().size)
+        assertEquals(14, quickAccessRoutes.size)
     }
 }

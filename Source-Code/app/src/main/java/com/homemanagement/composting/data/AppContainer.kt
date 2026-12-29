@@ -6,7 +6,6 @@ import com.homemanagement.composting.data.repository.CompostReminderRepositoryIm
 import com.homemanagement.composting.data.repository.CompostRepositoryImpl
 import com.homemanagement.composting.data.repository.FavoriteTipsRepositoryImpl
 import com.homemanagement.composting.data.repository.RoomSettingsRepository
-import com.homemanagement.composting.data.repository.SettingsRepositoryImpl
 import com.homemanagement.composting.data.repository.SetupChecklistRepositoryImpl
 import com.homemanagement.composting.data.repository.UserSettingsRepositoryImpl
 import com.homemanagement.composting.data.repository.WasteRepositoryImpl

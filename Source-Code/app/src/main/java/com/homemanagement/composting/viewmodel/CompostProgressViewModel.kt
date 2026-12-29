@@ -21,6 +21,7 @@ import com.homemanagement.composting.usecase.AddCompostBatchUseCase
 import com.homemanagement.composting.usecase.DeleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.InputUtils
 import com.homemanagement.composting.utils.safeSuspendRunCatching
 import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -163,7 +164,7 @@ class CompostProgressViewModel(
 
     fun onNewCycleCapacityChange(input: String) {
         dialogState.update {
-            it.copy(newCycleCapacity = sanitizeDecimalInput(input), newCycleCapacityError = null)
+            it.copy(newCycleCapacity = InputUtils.sanitizeDecimalInput(input), newCycleCapacityError = null)
         }
     }
 
@@ -452,17 +453,6 @@ class CompostProgressViewModel(
     fun consumeMessage() {
         dialogState.update { it.copy(message = null) }
     }
-
-    private fun sanitizeDecimalInput(input: String): String =
-        input.filter { it.isDigit() || it == '.' }.let { value ->
-            val firstDot = value.indexOf('.')
-            if (firstDot == -1) {
-                value
-            } else {
-                value.substring(0, firstDot + 1) +
-                    value.substring(firstDot + 1).filter { it != '.' }
-            }
-        }.take(7)
 
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {

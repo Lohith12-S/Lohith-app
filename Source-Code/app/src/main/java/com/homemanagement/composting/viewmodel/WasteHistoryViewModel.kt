@@ -15,6 +15,7 @@ import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetWasteEntriesUseCase
 import com.homemanagement.composting.usecase.UpdateWasteEntryUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.InputUtils
 import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -186,7 +187,7 @@ class WasteHistoryViewModel(
             }
             return
         }
-        val sanitized = sanitizeDecimalInput(trimmed).take(6)
+        val sanitized = InputUtils.sanitizeDecimalInput(trimmed, maxLength = 6)
         editForm.update { it?.copy(quantityInput = sanitized, quantityError = null) }
     }
 
@@ -393,17 +394,6 @@ class WasteHistoryViewModel(
             weightKg.toLong().toString()
         } else {
             weightKg.toString()
-        }
-
-    private fun sanitizeDecimalInput(input: String): String =
-        input.filter { it in '0'..'9' || it == '.' }.let { value ->
-            val firstDot = value.indexOf('.')
-            if (firstDot == -1) {
-                value
-            } else {
-                value.substring(0, firstDot + 1) +
-                    value.substring(firstDot + 1).filter { it != '.' }
-            }
         }
 
     companion object {
