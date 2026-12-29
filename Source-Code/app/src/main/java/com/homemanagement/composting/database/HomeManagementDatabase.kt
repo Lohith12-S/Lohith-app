@@ -26,7 +26,7 @@ import com.homemanagement.composting.utils.Constants
         CompostReminderEntity::class,
         UserSettingsEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class HomeManagementDatabase : RoomDatabase() {
@@ -203,6 +203,23 @@ abstract class HomeManagementDatabase : RoomDatabase() {
             )
         }
 
+        /**
+         * Non-destructive v3 -> v4 migration.
+         * Adds persisted stage tracking and last turning date columns to compost_batches.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `compost_batches` " +
+                        "ADD COLUMN `currentStage` TEXT NOT NULL DEFAULT 'PREPARATION'"
+                )
+                db.execSQL(
+                    "ALTER TABLE `compost_batches` " +
+                        "ADD COLUMN `lastTurnedDateMillis` INTEGER"
+                )
+            }
+        }
+
         fun getInstance(context: Context): HomeManagementDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -210,7 +227,7 @@ abstract class HomeManagementDatabase : RoomDatabase() {
                     HomeManagementDatabase::class.java,
                     Constants.DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

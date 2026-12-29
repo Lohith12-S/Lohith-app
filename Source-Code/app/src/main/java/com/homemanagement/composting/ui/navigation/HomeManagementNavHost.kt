@@ -260,7 +260,28 @@ fun HomeManagementNavHost(
                     navController.navigate(Routes.COMPOST_SETUP) {
                         launchSingleTop = true
                     }
-                }
+                },
+                onOpenStartCycle = compostProgressViewModel::openStartCycleDialog,
+                onDismissStartCycle = compostProgressViewModel::dismissStartCycleDialog,
+                onNewCycleNameChange = compostProgressViewModel::onNewCycleNameChange,
+                onNewCycleBinTypeSelected = compostProgressViewModel::onNewCycleBinTypeSelected,
+                onNewCycleCapacityChange = compostProgressViewModel::onNewCycleCapacityChange,
+                onNewCycleStartDateSelected = compostProgressViewModel::onNewCycleStartDateSelected,
+                onConfirmStartCycle = compostProgressViewModel::confirmStartCycle,
+                onStageSelected = compostProgressViewModel::onStageSelected,
+                onToggleReadinessSign = compostProgressViewModel::toggleReadinessSign,
+                onDismissReadyConfirm = compostProgressViewModel::dismissReadyConfirmDialog,
+                onConfirmReadyForUse = compostProgressViewModel::confirmReadyForUse,
+                onOpenTurningDialog = compostProgressViewModel::openTurningDialog,
+                onDismissTurningDialog = compostProgressViewModel::dismissTurningDialog,
+                onTurningDateSelected = compostProgressViewModel::onTurningDateSelected,
+                onTurningNotesChange = compostProgressViewModel::onTurningNotesChange,
+                onConfirmRecordTurning = compostProgressViewModel::confirmRecordTurning,
+                onRequestResetCycle = compostProgressViewModel::requestResetCycle,
+                onDismissResetCycle = compostProgressViewModel::dismissResetCycle,
+                onConfirmResetCycle = compostProgressViewModel::confirmResetCycle,
+                snackbarHostState = snackbarHostState,
+                onMessageShown = compostProgressViewModel::consumeMessage
             )
         }
 

@@ -6,6 +6,7 @@ import com.homemanagement.composting.entity.CompostBatchEntity
 import com.homemanagement.composting.model.CompostBatch
 import com.homemanagement.composting.model.CompostBatchStatus
 import com.homemanagement.composting.model.CompostBinType
+import com.homemanagement.composting.model.CompostCycleStage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -36,6 +37,14 @@ class CompostRepositoryImpl(
         compostBatchDao.update(batch.toEntity())
     }
 
+    override suspend fun updateBatchStage(batchId: Long, stage: CompostCycleStage) {
+        compostBatchDao.updateStage(batchId, stage.name)
+    }
+
+    override suspend fun updateLastTurnedDate(batchId: Long, dateMillis: Long?) {
+        compostBatchDao.updateLastTurnedDate(batchId, dateMillis)
+    }
+
     override suspend fun completeBatch(
         batchId: Long,
         completedDateMillis: Long,
@@ -60,6 +69,8 @@ private fun CompostBatchEntity.toDomain(): CompostBatch = CompostBatch(
     startDateMillis = startDateMillis,
     capacityKg = capacityKg,
     status = CompostBatchStatus.fromStoredValue(status),
+    currentStage = CompostCycleStage.fromStoredValue(currentStage),
+    lastTurnedDateMillis = lastTurnedDateMillis,
     completedDateMillis = completedDateMillis,
     completedWeightKg = completedWeightKg,
     createdAtMillis = createdAtMillis
@@ -72,6 +83,8 @@ private fun CompostBatch.toEntity(): CompostBatchEntity = CompostBatchEntity(
     startDateMillis = startDateMillis,
     capacityKg = capacityKg,
     status = status.name,
+    currentStage = currentStage.name,
+    lastTurnedDateMillis = lastTurnedDateMillis,
     completedDateMillis = completedDateMillis,
     completedWeightKg = completedWeightKg,
     createdAtMillis = createdAtMillis

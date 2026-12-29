@@ -53,7 +53,7 @@ class AppContainer(context: Context) {
     private val wasteRepository: WasteRepository =
         WasteRepositoryImpl(database.wasteEntryDao())
 
-    private val compostRepository: CompostRepository =
+    val compostRepository: CompostRepository =
         CompostRepositoryImpl(database.compostBatchDao())
 
     val compostActivityRepository: CompostActivityRepository =

@@ -6,6 +6,7 @@ import com.homemanagement.composting.domain.repository.WasteRepository
 import com.homemanagement.composting.model.CompostBatch
 import com.homemanagement.composting.model.CompostBatchStatus
 import com.homemanagement.composting.model.CompostBinType
+import com.homemanagement.composting.model.CompostCycleStage
 import com.homemanagement.composting.model.CompostProgress
 import com.homemanagement.composting.model.CompostStage
 import com.homemanagement.composting.model.WasteEntry
@@ -87,14 +88,24 @@ class CompostUseCasesTest {
         assertEquals(CompostStage.MATURING, progressForElapsedDays(31).stage)
         assertEquals(CompostStage.MATURING, progressForElapsedDays(59).stage)
 
-        val ready = progressForElapsedDays(60)
-        assertEquals(CompostStage.READY_TO_HARVEST, ready.stage)
-        assertEquals(1f, ready.progress, 0.0001f)
+        val lateWithoutConfirmation = progressForElapsedDays(60)
+        assertEquals(CompostStage.MATURING, lateWithoutConfirmation.stage)
+        assertTrue(lateWithoutConfirmation.progress < 1f)
 
-        val late = progressForElapsedDays(95)
-        assertEquals(CompostStage.READY_TO_HARVEST, late.stage)
-        assertEquals(95, late.elapsedDays)
-        assertEquals(1f, late.progress, 0.0001f)
+        val veryLateWithoutConfirmation = progressForElapsedDays(95)
+        assertEquals(CompostStage.MATURING, veryLateWithoutConfirmation.stage)
+        assertEquals(95, veryLateWithoutConfirmation.elapsedDays)
+        assertTrue(veryLateWithoutConfirmation.progress < 1f)
+
+        val confirmedReady = CompostProgressCalculator.calculate(
+            activeBatch = activeBatch(startedDaysAgo = 45).copy(
+                currentStage = CompostCycleStage.READY_FOR_USE
+            ),
+            today = today,
+            zoneId = zone
+        )
+        assertEquals(CompostStage.READY_TO_HARVEST, confirmedReady.stage)
+        assertEquals(1f, confirmedReady.progress, 0.0001f)
     }
 
     @Test
@@ -407,6 +418,16 @@ private class FakeCompostRepository(
         } else if (active.value?.id == batch.id) {
             active.value = batch
         }
+    }
+
+    override suspend fun updateBatchStage(batchId: Long, stage: CompostCycleStage) {
+        val existing = all.value.firstOrNull { it.id == batchId } ?: return
+        updateBatch(existing.copy(currentStage = stage))
+    }
+
+    override suspend fun updateLastTurnedDate(batchId: Long, dateMillis: Long?) {
+        val existing = all.value.firstOrNull { it.id == batchId } ?: return
+        updateBatch(existing.copy(lastTurnedDateMillis = dateMillis))
     }
 
     override suspend fun completeBatch(

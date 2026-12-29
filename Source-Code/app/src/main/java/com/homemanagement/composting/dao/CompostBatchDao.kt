@@ -35,8 +35,15 @@ interface CompostBatchDao {
     @Update
     suspend fun update(entity: CompostBatchEntity)
 
+    @Query("UPDATE compost_batches SET currentStage = :stage WHERE id = :id")
+    suspend fun updateStage(id: Long, stage: String)
+
+    @Query("UPDATE compost_batches SET lastTurnedDateMillis = :lastTurnedDateMillis WHERE id = :id")
+    suspend fun updateLastTurnedDate(id: Long, lastTurnedDateMillis: Long?)
+
     @Query(
         "UPDATE compost_batches SET status = 'COMPLETED', " +
+            "currentStage = 'READY_FOR_USE', " +
             "completedDateMillis = :completedDateMillis, " +
             "completedWeightKg = :completedWeightKg WHERE id = :id"
     )

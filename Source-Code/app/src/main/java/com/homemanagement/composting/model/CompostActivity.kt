@@ -8,6 +8,7 @@ enum class CompostActivityCategory(val displayName: String) {
     ADDED_WASTE("Added waste"),
     TURNED_PILE("Turned pile"),
     MOISTURIZED("Added moisture"),
+    UPDATED_STAGE("Updated stage"),
     CHECKED_TEMPERATURE("Checked temperature"),
     HARVESTED("Harvested compost"),
     COMPLETED_BATCH("Completed batch"),

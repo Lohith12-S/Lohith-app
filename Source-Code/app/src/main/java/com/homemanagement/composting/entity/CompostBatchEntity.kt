@@ -12,6 +12,8 @@ data class CompostBatchEntity(
     val startDateMillis: Long,
     val capacityKg: Double,
     val status: String,
+    val currentStage: String = "PREPARATION",
+    val lastTurnedDateMillis: Long? = null,
     val completedDateMillis: Long? = null,
     val completedWeightKg: Double? = null,
     val createdAtMillis: Long = System.currentTimeMillis()
