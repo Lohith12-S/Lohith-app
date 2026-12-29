@@ -69,6 +69,7 @@ fun ReportsScreen(
     modifier: Modifier = Modifier,
     reductionMetrics: ReductionMetrics = ReductionMetrics(),
     onOpenWasteReduction: () -> Unit = {},
+    onOpenCharts: () -> Unit = {},
     onPeriodSelected: (ReportPeriod) -> Unit = {},
     onCustomStartDateSelected: (Long) -> Unit = {},
     onCustomEndDateSelected: (Long) -> Unit = {},
@@ -150,6 +151,10 @@ fun ReportsScreen(
             WasteReductionEntryCard(
                 totalMetrics = reductionMetrics,
                 onOpenCalculator = onOpenWasteReduction
+            )
+
+            ChartsEntryCard(
+                onOpenCharts = onOpenCharts
             )
 
             PeriodSelectorSection(

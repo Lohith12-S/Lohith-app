@@ -429,6 +429,26 @@
     <string name="compost_guide_title">Composting guide</string>
     <string name="compost_guide_subtitle">Simple steps and tips for composting kitchen waste at home.</string>
 
+    <!-- Charts and visualizations screen (Prompt 17) -->
+    <string name="charts_title">Charts &amp; visualizations</string>
+    <string name="charts_subtitle">Visual summaries from your live Room records in kilograms, drawn on an honest zero-baseline scale.</string>
+    <string name="charts_bar_title">Waste logged over time</string>
+    <string name="charts_bar_subtitle">Switch between daily (7 days), weekly (4 weeks) and monthly (6 months) totals.</string>
+    <string name="charts_bar_empty">No waste logged in this window yet. Add an entry to populate the chart.</string>
+    <string name="charts_category_title">Category breakdown</string>
+    <string name="charts_category_subtitle">Share of total logged waste by material type.</string>
+    <string name="charts_category_empty">Log kitchen scraps to see your waste category distribution.</string>
+    <string name="charts_method_title">Composting method comparison</string>
+    <string name="charts_method_subtitle">Compare kilograms routed through each composting or diversion method.</string>
+    <string name="charts_method_empty">No method data yet. Log waste entries to compare methods.</string>
+    <string name="charts_progress_title">Composting progress</string>
+    <string name="charts_progress_subtitle">Active cycle stage progress alongside confirmed vs. unconfirmed waste.</string>
+    <string name="charts_no_cycle">No active composting cycle started yet.</string>
+    <string name="charts_open_progress">Open progress tracker</string>
+    <string name="charts_confirmed_vs_unconfirmed">Confirmed vs. unconfirmed (kg)</string>
+    <string name="charts_entry_card_title">Charts &amp; visualizations</string>
+    <string name="charts_entry_card_body">Explore daily, weekly and monthly bar charts, category donut, method comparison and cycle progress.</string>
+
     <!-- Waste reduction calculator screen (Prompt 15) -->
     <string name="reduction_title">Waste reduction calculator</string>
     <string name="reduction_subtitle">Estimates derived strictly from actual Room waste records in kilograms. Only entries marked successfully composted count as reduced.</string>

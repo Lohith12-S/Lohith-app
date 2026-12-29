@@ -10,6 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.homemanagement.composting.data.AppContainer
+import com.homemanagement.composting.ui.screens.ChartsScreen
 import com.homemanagement.composting.ui.screens.CompostGuideScreen
 import com.homemanagement.composting.ui.screens.CompostProgressScreen
 import com.homemanagement.composting.ui.screens.CompostSetupScreen
@@ -24,6 +25,7 @@ import com.homemanagement.composting.ui.screens.TipsScreen
 import com.homemanagement.composting.ui.screens.WasteEntryScreen
 import com.homemanagement.composting.ui.screens.WasteHistoryScreen
 import com.homemanagement.composting.ui.screens.WasteReductionScreen
+import com.homemanagement.composting.viewmodel.ChartsViewModel
 import com.homemanagement.composting.viewmodel.CompostGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostProgressViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupGuideViewModel
@@ -190,11 +192,32 @@ fun HomeManagementNavHost(
                         launchSingleTop = true
                     }
                 },
+                onOpenCharts = {
+                    navController.navigate(Routes.CHARTS) {
+                        launchSingleTop = true
+                    }
+                },
                 onPeriodSelected = reportsViewModel::onPeriodSelected,
                 onCustomStartDateSelected = reportsViewModel::onCustomStartDateSelected,
                 onCustomEndDateSelected = reportsViewModel::onCustomEndDateSelected,
                 onResetPeriod = reportsViewModel::resetToOverall,
                 onRetry = reportsViewModel::retry
+            )
+        }
+
+        composable(route = Routes.CHARTS) {
+            val chartsViewModel: ChartsViewModel = viewModel(
+                factory = ChartsViewModel.factory(container)
+            )
+            val uiState by chartsViewModel.uiState.collectAsStateWithLifecycle()
+            ChartsScreen(
+                uiState = uiState,
+                onGranularitySelected = chartsViewModel::onGranularitySelected,
+                onOpenProgressTracker = {
+                    navController.navigate(Routes.PROGRESS) {
+                        launchSingleTop = true
+                    }
+                }
             )
         }
 

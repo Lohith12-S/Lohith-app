@@ -43,7 +43,8 @@ class NavigationDestinationsTest {
             Routes.MAINTENANCE_CHECKLIST,
             Routes.TIPS,
             Routes.WASTE_HISTORY,
-            Routes.WASTE_REDUCTION
+            Routes.WASTE_REDUCTION,
+            Routes.CHARTS
         )
 
         assertEquals(secondaryRoutes.size, secondaryRoutes.toSet().size)
