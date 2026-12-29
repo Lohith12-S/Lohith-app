@@ -27,7 +27,7 @@ fun HomeBottomBar(
     NavigationBar(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp
+        tonalElevation = 2.dp
     ) {
         destinations.forEach { destination ->
             val selected = currentDestination?.hierarchy?.any {
@@ -45,7 +45,7 @@ fun HomeBottomBar(
                 label = {
                     Text(
                         text = stringResource(destination.labelRes),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

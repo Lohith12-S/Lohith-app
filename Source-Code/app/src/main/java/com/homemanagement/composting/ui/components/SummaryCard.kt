@@ -1,5 +1,6 @@
 package com.homemanagement.composting.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.homemanagement.composting.ui.components.cards.AppCard
 import com.homemanagement.composting.ui.components.icons.AppIcon
@@ -23,7 +25,11 @@ fun SummaryCard(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null
 ) {
-    AppCard(modifier = modifier) {
+    AppCard(
+        modifier = modifier
+            .animateContentSize()
+            .semantics(mergeDescendants = true) {}
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -53,6 +59,7 @@ fun SummaryCard(
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = Spacing.sm)
             )
         }

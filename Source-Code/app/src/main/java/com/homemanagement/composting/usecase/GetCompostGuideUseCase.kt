@@ -42,8 +42,8 @@ class GetCompostGuideUseCase {
                     "Alternate greens and browns, roughly one part greens to two or three parts browns",
                     "Chop scraps into smaller pieces so they break down faster",
                     "Keep the pile as moist as a wrung-out sponge",
-                    "Turn the pile every one to two weeks to add oxygen",
-                    "Compost is ready in about four to eight weeks when it is dark, crumbly and earthy"
+                    "Turn the pile regularly to add oxygen and prevent compacted clumps",
+                    "Compost is ready when it is dark, crumbly, cool to the touch and smells earthy—never by a fixed calendar date"
                 )
             ),
             CompostGuideTopic(
