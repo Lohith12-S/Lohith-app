@@ -14,6 +14,8 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Carpenter
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Coffee
@@ -26,6 +28,8 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.EggAlt
 import androidx.compose.material.icons.rounded.EmojiFoodBeverage
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Grass
 import androidx.compose.material.icons.rounded.Hardware
 import androidx.compose.material.icons.rounded.History
@@ -40,6 +44,7 @@ import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Recycling
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
@@ -79,7 +84,12 @@ object AppIcons {
     val Warning: ImageVector = Icons.Rounded.Warning
     val Refresh: ImageVector = Icons.Rounded.Refresh
     val ArrowBack: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack
+    val ChevronLeft: ImageVector = Icons.Rounded.ChevronLeft
     val ChevronRight: ImageVector = Icons.Rounded.ChevronRight
+    val ExpandMore: ImageVector = Icons.Rounded.ExpandMore
+    val ExpandLess: ImageVector = Icons.Rounded.ExpandLess
+    val RestartAlt: ImageVector = Icons.Rounded.RestartAlt
+    val Checklist: ImageVector = Icons.Rounded.Checklist
     val Category: ImageVector = Icons.Rounded.Category
     val Yard: ImageVector = Icons.Rounded.Yard
     val TrendingUp: ImageVector = Icons.AutoMirrored.Rounded.TrendingUp

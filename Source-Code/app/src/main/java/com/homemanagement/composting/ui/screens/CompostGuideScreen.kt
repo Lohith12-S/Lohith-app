@@ -31,7 +31,10 @@ import com.homemanagement.composting.usecase.GetCompostGuideUseCase
 @Composable
 fun CompostGuideScreen(
     topics: List<CompostGuideTopic>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    setupGuideCompletedSteps: Int = 0,
+    setupGuideTotalSteps: Int = 9,
+    onOpenSetupGuide: () -> Unit = {}
 ) {
     ResponsiveContent(
         modifier = modifier.fillMaxSize()
@@ -53,6 +56,12 @@ fun CompostGuideScreen(
                 text = stringResource(R.string.compost_guide_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            SetupGuideEntryCard(
+                completedSteps = setupGuideCompletedSteps,
+                totalSteps = setupGuideTotalSteps,
+                onOpenGuide = onOpenSetupGuide
             )
 
             topics.forEach { topic ->

@@ -193,6 +193,37 @@
     <string name="segregation_habit_doubt_title">When in doubt, leave it out</string>
     <string name="segregation_habit_doubt_body">If it is oily, plastic, treated or chemical, keep it out of basic compost.</string>
 
+    <!-- Composting setup guide screen (Prompt 10) -->
+    <string name="setup_guide_title">Composting setup guide</string>
+    <string name="setup_guide_subtitle">Follow these nine interactive steps to set up, maintain and harvest a healthy home compost pile.</string>
+    <string name="setup_guide_hero_kicker">9-STEP INTERACTIVE GUIDE</string>
+    <string name="setup_guide_hero_title">Build a healthy pile, step by step</string>
+    <string name="setup_guide_hero_body">Every step saves your checklist locally so you can pick up right where you left off.</string>
+    <string name="setup_guide_no_fixed_time_title">Readiness depends on conditions</string>
+    <string name="setup_guide_no_fixed_time_body">There is no guaranteed completion time for compost. Temperature, moisture, airflow, bin size, scrap size and the greens-to-browns mix all change the pace—judge readiness by dark color, crumbly texture and earthy smell.</string>
+    <string name="setup_guide_progress_title">Your checklist progress</string>
+    <string name="setup_guide_progress_summary">%1$d of %2$d steps done · %3$d of %4$d tasks checked</string>
+    <string name="setup_guide_reset">Reset checklist</string>
+    <string name="setup_guide_reset_title">Reset setup checklist?</string>
+    <string name="setup_guide_reset_message">All checked tasks in the nine-step setup guide will be cleared on this device. Your compost batches will not be affected.</string>
+    <string name="setup_guide_reset_confirm">Reset</string>
+    <string name="setup_guide_step_badge">Step %1$d</string>
+    <string name="setup_guide_step_done">Done</string>
+    <string name="setup_guide_step_progress">%1$d/%2$d</string>
+    <string name="setup_guide_checklist_title">Completion checklist</string>
+    <string name="setup_guide_tips_title">Practical tips</string>
+    <string name="setup_guide_mistakes_title">Common mistakes to avoid</string>
+    <string name="setup_guide_mark_done">Mark step done</string>
+    <string name="setup_guide_mark_undone">Mark incomplete</string>
+    <string name="setup_guide_prev_step">Previous</string>
+    <string name="setup_guide_next_step">Next step</string>
+    <string name="setup_guide_expand_desc">Expand step details</string>
+    <string name="setup_guide_collapse_desc">Collapse step details</string>
+    <string name="setup_guide_entry_card_title">Interactive 9-step setup guide</string>
+    <string name="setup_guide_entry_card_body">Walk through container selection, layering, moisture, turning, monitoring and harvesting with saved checklists.</string>
+    <string name="setup_guide_entry_card_progress">%1$d of %2$d steps completed</string>
+    <string name="setup_guide_entry_card_cta">Open 9-step guide</string>
+
     <!-- Composting setup screen -->
     <string name="compost_setup_title">Composting setup</string>
     <string name="compost_setup_subtitle">Set up your bin so the app can track composting stage and progress.</string>

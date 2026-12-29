@@ -74,7 +74,10 @@ fun CompostSetupScreen(
     onDeleteBatch: (Long) -> Unit,
     snackbarHostState: SnackbarHostState,
     onMessageShown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    setupGuideCompletedSteps: Int = 0,
+    setupGuideTotalSteps: Int = 9,
+    onOpenSetupGuide: () -> Unit = {}
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var pendingDeleteBatch by remember { mutableStateOf<CompostBatch?>(null) }
@@ -223,6 +226,12 @@ fun CompostSetupScreen(
                 text = stringResource(R.string.compost_setup_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            SetupGuideEntryCard(
+                completedSteps = setupGuideCompletedSteps,
+                totalSteps = setupGuideTotalSteps,
+                onOpenGuide = onOpenSetupGuide
             )
 
             if (uiState.isLoading) {

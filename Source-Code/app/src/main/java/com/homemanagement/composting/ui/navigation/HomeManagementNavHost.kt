@@ -13,6 +13,7 @@ import com.homemanagement.composting.data.AppContainer
 import com.homemanagement.composting.ui.screens.CompostGuideScreen
 import com.homemanagement.composting.ui.screens.CompostProgressScreen
 import com.homemanagement.composting.ui.screens.CompostSetupScreen
+import com.homemanagement.composting.ui.screens.CompostingSetupGuideScreen
 import com.homemanagement.composting.ui.screens.HomeScreen
 import com.homemanagement.composting.ui.screens.ReportsScreen
 import com.homemanagement.composting.ui.screens.SegregationScreen
@@ -22,6 +23,7 @@ import com.homemanagement.composting.ui.screens.WasteEntryScreen
 import com.homemanagement.composting.ui.screens.WasteHistoryScreen
 import com.homemanagement.composting.viewmodel.CompostGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostProgressViewModel
+import com.homemanagement.composting.viewmodel.CompostSetupGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupViewModel
 import com.homemanagement.composting.viewmodel.HomeViewModel
 import com.homemanagement.composting.viewmodel.ReportsViewModel
@@ -40,6 +42,11 @@ fun HomeManagementNavHost(
     onNavigateToTopLevel: (TopLevelDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val setupGuideViewModel: CompostSetupGuideViewModel = viewModel(
+        factory = CompostSetupGuideViewModel.factory(container)
+    )
+    val setupGuideState by setupGuideViewModel.uiState.collectAsStateWithLifecycle()
+
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.HOME.route,
@@ -130,7 +137,16 @@ fun HomeManagementNavHost(
             val compostGuideViewModel: CompostGuideViewModel = viewModel(
                 factory = CompostGuideViewModel.factory(container)
             )
-            CompostGuideScreen(topics = compostGuideViewModel.topics)
+            CompostGuideScreen(
+                topics = compostGuideViewModel.topics,
+                setupGuideCompletedSteps = setupGuideState.completedStepsCount,
+                setupGuideTotalSteps = setupGuideState.totalSteps,
+                onOpenSetupGuide = {
+                    navController.navigate(Routes.COMPOST_SETUP_GUIDE) {
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable(route = TopLevelDestination.REPORTS.route) {
@@ -179,7 +195,27 @@ fun HomeManagementNavHost(
                 onConfirmCompleteBatch = compostSetupViewModel::confirmCompleteActiveBatch,
                 onDeleteBatch = compostSetupViewModel::deleteBatch,
                 snackbarHostState = snackbarHostState,
-                onMessageShown = compostSetupViewModel::consumeMessage
+                onMessageShown = compostSetupViewModel::consumeMessage,
+                setupGuideCompletedSteps = setupGuideState.completedStepsCount,
+                setupGuideTotalSteps = setupGuideState.totalSteps,
+                onOpenSetupGuide = {
+                    navController.navigate(Routes.COMPOST_SETUP_GUIDE) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(route = Routes.COMPOST_SETUP_GUIDE) {
+            CompostingSetupGuideScreen(
+                uiState = setupGuideState,
+                onToggleExpandedStep = setupGuideViewModel::toggleExpandedStep,
+                onSelectStep = setupGuideViewModel::selectStep,
+                onToggleChecklistItem = setupGuideViewModel::toggleChecklistItem,
+                onToggleStepCompletion = setupGuideViewModel::toggleStepCompletion,
+                onRequestReset = setupGuideViewModel::requestReset,
+                onDismissReset = setupGuideViewModel::dismissReset,
+                onConfirmReset = setupGuideViewModel::confirmReset
             )
         }
 

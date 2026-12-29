@@ -5,6 +5,8 @@ import com.homemanagement.composting.data.repository.CompostActivityRepositoryIm
 import com.homemanagement.composting.data.repository.CompostReminderRepositoryImpl
 import com.homemanagement.composting.data.repository.CompostRepositoryImpl
 import com.homemanagement.composting.data.repository.RoomSettingsRepository
+import com.homemanagement.composting.data.repository.SettingsRepositoryImpl
+import com.homemanagement.composting.data.repository.SetupChecklistRepositoryImpl
 import com.homemanagement.composting.data.repository.UserSettingsRepositoryImpl
 import com.homemanagement.composting.data.repository.WasteRepositoryImpl
 import com.homemanagement.composting.database.HomeManagementDatabase
@@ -12,6 +14,7 @@ import com.homemanagement.composting.domain.repository.CompostActivityRepository
 import com.homemanagement.composting.domain.repository.CompostReminderRepository
 import com.homemanagement.composting.domain.repository.CompostRepository
 import com.homemanagement.composting.domain.repository.SettingsRepository
+import com.homemanagement.composting.domain.repository.SetupChecklistRepository
 import com.homemanagement.composting.domain.repository.UserSettingsRepository
 import com.homemanagement.composting.domain.repository.WasteRepository
 import com.homemanagement.composting.notifications.NotificationHelper
@@ -24,6 +27,7 @@ import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetAppSettingsUseCase
 import com.homemanagement.composting.usecase.GetCompostGuideUseCase
 import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
+import com.homemanagement.composting.usecase.GetCompostSetupGuideUseCase
 import com.homemanagement.composting.usecase.GetDailyTipUseCase
 import com.homemanagement.composting.usecase.GetDashboardDataUseCase
 import com.homemanagement.composting.usecase.GetSegregationGuideUseCase
@@ -62,6 +66,9 @@ class AppContainer(context: Context) {
 
     private val settingsRepository: SettingsRepository =
         RoomSettingsRepository(userSettingsRepository)
+
+    val setupChecklistRepository: SetupChecklistRepository =
+        SetupChecklistRepositoryImpl(appContext)
 
     val getWasteEntriesUseCase: GetWasteEntriesUseCase =
         GetWasteEntriesUseCase(wasteRepository)
@@ -111,6 +118,9 @@ class AppContainer(context: Context) {
 
     val getCompostGuideUseCase: GetCompostGuideUseCase =
         GetCompostGuideUseCase()
+
+    val getCompostSetupGuideUseCase: GetCompostSetupGuideUseCase =
+        GetCompostSetupGuideUseCase()
 
     val getAppSettingsUseCase: GetAppSettingsUseCase =
         GetAppSettingsUseCase(settingsRepository)

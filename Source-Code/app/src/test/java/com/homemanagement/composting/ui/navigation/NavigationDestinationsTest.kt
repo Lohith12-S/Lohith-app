@@ -37,6 +37,7 @@ class NavigationDestinationsTest {
         val secondaryRoutes = listOf(
             Routes.SEGREGATION,
             Routes.COMPOST_SETUP,
+            Routes.COMPOST_SETUP_GUIDE,
             Routes.PROGRESS,
             Routes.TIPS,
             Routes.WASTE_HISTORY
