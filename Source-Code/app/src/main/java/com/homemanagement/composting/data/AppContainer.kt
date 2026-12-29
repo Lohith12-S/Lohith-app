@@ -4,6 +4,7 @@ import android.content.Context
 import com.homemanagement.composting.data.repository.CompostActivityRepositoryImpl
 import com.homemanagement.composting.data.repository.CompostReminderRepositoryImpl
 import com.homemanagement.composting.data.repository.CompostRepositoryImpl
+import com.homemanagement.composting.data.repository.FavoriteTipsRepositoryImpl
 import com.homemanagement.composting.data.repository.RoomSettingsRepository
 import com.homemanagement.composting.data.repository.SettingsRepositoryImpl
 import com.homemanagement.composting.data.repository.SetupChecklistRepositoryImpl
@@ -13,6 +14,7 @@ import com.homemanagement.composting.database.HomeManagementDatabase
 import com.homemanagement.composting.domain.repository.CompostActivityRepository
 import com.homemanagement.composting.domain.repository.CompostReminderRepository
 import com.homemanagement.composting.domain.repository.CompostRepository
+import com.homemanagement.composting.domain.repository.FavoriteTipsRepository
 import com.homemanagement.composting.domain.repository.SettingsRepository
 import com.homemanagement.composting.domain.repository.SetupChecklistRepository
 import com.homemanagement.composting.domain.repository.UserSettingsRepository
@@ -71,6 +73,9 @@ class AppContainer(context: Context) {
 
     val setupChecklistRepository: SetupChecklistRepository =
         SetupChecklistRepositoryImpl(appContext)
+
+    val favoriteTipsRepository: FavoriteTipsRepository =
+        FavoriteTipsRepositoryImpl(appContext)
 
     val getWasteEntriesUseCase: GetWasteEntriesUseCase =
         GetWasteEntriesUseCase(wasteRepository)

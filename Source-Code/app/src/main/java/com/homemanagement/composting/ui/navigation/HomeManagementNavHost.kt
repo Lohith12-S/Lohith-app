@@ -328,9 +328,13 @@ fun HomeManagementNavHost(
             val tipsViewModel: TipsViewModel = viewModel(
                 factory = TipsViewModel.factory(container)
             )
+            val uiState by tipsViewModel.uiState.collectAsStateWithLifecycle()
             TipsScreen(
-                dailyTip = tipsViewModel.dailyTip,
-                allTips = tipsViewModel.allTips,
+                uiState = uiState,
+                onSelectAll = tipsViewModel::selectAll,
+                onSelectCategory = tipsViewModel::selectCategory,
+                onToggleFavoritesFilter = tipsViewModel::toggleFavoritesFilter,
+                onToggleFavorite = tipsViewModel::toggleFavorite,
                 onOpenCompostGuide = {
                     onNavigateToTopLevel(TopLevelDestination.COMPOST_GUIDE)
                 }

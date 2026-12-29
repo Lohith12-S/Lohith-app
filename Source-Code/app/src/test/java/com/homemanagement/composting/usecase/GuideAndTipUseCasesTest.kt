@@ -2,6 +2,7 @@ package com.homemanagement.composting.usecase
 
 import com.homemanagement.composting.model.SegregationCategory
 import com.homemanagement.composting.model.SegregationItemIcon
+import com.homemanagement.composting.model.TipCategory
 import com.homemanagement.composting.utils.DateUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -30,13 +31,18 @@ class GuideAndTipUseCasesTest {
     }
 
     @Test
-    fun `all tips are complete and meaningful`() {
+    fun `all tips are complete, categorized across all ten topics, and meaningful`() {
         val useCase = GetDailyTipUseCase()
         val tips = useCase.allTips()
 
-        assertTrue(tips.size >= 10)
-        assertTrue(tips.all { it.title.isNotBlank() && it.message.isNotBlank() })
+        assertTrue(tips.size >= 20)
+        assertTrue(tips.all { it.id.isNotBlank() && it.title.isNotBlank() && it.message.isNotBlank() && it.scienceNote.isNotBlank() })
+        assertEquals(tips.size, tips.map { it.id }.toSet().size)
         assertEquals(tips.size, tips.map { it.title }.toSet().size)
+        assertEquals(TipCategory.entries.toSet(), tips.map { it.category }.toSet())
+        TipCategory.entries.forEach { category ->
+            assertTrue("Missing tips for $category", useCase.tipsByCategory(category).isNotEmpty())
+        }
     }
 
     @Test

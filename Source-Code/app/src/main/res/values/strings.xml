@@ -411,11 +411,19 @@
     <string name="stage_desc_ready">Day 60+ · Harvest, use it in the garden and start a new batch.</string>
 
     <!-- Tips screen -->
-    <string name="tips_title">Composting tips</string>
-    <string name="tips_subtitle">Practical advice for a healthy compost pile.</string>
+    <string name="tips_title">Smart composting tips</string>
+    <string name="tips_subtitle">Practical, science-backed guidance across ten essentials—save your favourites offline for quick reference.</string>
     <string name="tips_today_title">Today\'s tip</string>
-    <string name="tips_all_title">All tips</string>
+    <string name="tips_all_title">Browse tips</string>
+    <string name="tips_filter_all">All (%1$d)</string>
+    <string name="tips_filter_favorites">Favourites (%1$d)</string>
+    <string name="tips_science_label">Why it works</string>
+    <string name="tips_add_favorite">Add to favourites</string>
+    <string name="tips_remove_favorite">Remove from favourites</string>
+    <string name="tips_empty_favorites">No favourite tips saved yet. Tap the heart icon on any tip to keep it handy offline.</string>
+    <string name="tips_empty_category">No tips found for this category.</string>
     <string name="tips_open_guide">Open full compost guide</string>
+    <string name="dashboard_daily_tip_cta">Browse all tips</string>
 
     <!-- Compost Guide screen -->
     <string name="compost_guide_title">Composting guide</string>

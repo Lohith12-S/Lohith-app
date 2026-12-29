@@ -173,7 +173,10 @@ private fun DashboardContent(
     ImpactSection(dashboard = dashboard)
     CompostingProgressCard(dashboard = dashboard, onNavigateToRoute = onNavigateToRoute)
     dashboard.dailyTip?.let { tip ->
-        DailyTipCard(tip = tip)
+        DailyTipCard(
+            tip = tip,
+            onClick = { onNavigateToRoute(Routes.TIPS) }
+        )
     }
     QuickAccessSection(onNavigateToRoute = onNavigateToRoute)
     RecentActivitySection(dashboard = dashboard, onNavigateToRoute = onNavigateToRoute)
@@ -370,9 +373,13 @@ private fun CompostingProgressCard(
 @Composable
 private fun DailyTipCard(
     tip: DailyTip,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    AppCard(modifier = modifier.fillMaxWidth()) {
+    AppCard(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth()
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -398,7 +405,7 @@ private fun DailyTipCard(
                 verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
             ) {
                 Text(
-                    text = stringResource(R.string.dashboard_daily_tip_title),
+                    text = "${stringResource(R.string.dashboard_daily_tip_title)} · ${tip.category.displayName}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -412,7 +419,19 @@ private fun DailyTipCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Text(
+                    text = stringResource(R.string.dashboard_daily_tip_cta),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = Spacing.xs)
+                )
             }
+            AppIcon(
+                imageVector = AppIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = ComponentSizes.iconSmall
+            )
         }
     }
 }

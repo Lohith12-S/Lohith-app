@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.EggAlt
 import androidx.compose.material.icons.rounded.EmojiFoodBeverage
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Grass
 import androidx.compose.material.icons.rounded.Hardware
 import androidx.compose.material.icons.rounded.History
@@ -38,6 +40,7 @@ import androidx.compose.material.icons.rounded.Icecream
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KebabDining
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OilBarrel
 import androidx.compose.material.icons.rounded.Pets
@@ -46,6 +49,7 @@ import androidx.compose.material.icons.rounded.Recycling
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Sanitizer
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SetMeal
@@ -121,4 +125,8 @@ object AppIcons {
     val ContentCut: ImageVector = Icons.Rounded.ContentCut
     val WaterDrop: ImageVector = Icons.Rounded.WaterDrop
     val Air: ImageVector = Icons.Rounded.Air
+    val Favorite: ImageVector = Icons.Rounded.Favorite
+    val FavoriteBorder: ImageVector = Icons.Rounded.FavoriteBorder
+    val LocationOn: ImageVector = Icons.Rounded.LocationOn
+    val Sanitizer: ImageVector = Icons.Rounded.Sanitizer
 }
