@@ -61,7 +61,9 @@ fun SettingsScreen(
     onClearAllWasteEntries: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onMessageShown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeRemindersCount: Int = 0,
+    onOpenReminders: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
@@ -218,6 +220,10 @@ fun SettingsScreen(
                         onClick = onSendTestNotification,
                         modifier = Modifier.fillMaxWidth(),
                         icon = AppIcons.Notifications
+                    )
+                    RemindersEntryCard(
+                        activeCount = activeRemindersCount,
+                        onOpenReminders = onOpenReminders
                     )
                 }
 

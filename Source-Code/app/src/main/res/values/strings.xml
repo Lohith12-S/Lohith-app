@@ -510,6 +510,38 @@
     <string name="report_entry_count">Entries: %1$d</string>
     <string name="report_share_percent">%1$d%% of total</string>
 
+    <!-- Notifications and reminders screen (Prompt 18) -->
+    <string name="reminders_title">Notifications &amp; reminders</string>
+    <string name="reminders_subtitle">Schedule recurring local reminders with WorkManager for turning, moisture checks, adding dry browns and routine maintenance.</string>
+    <string name="reminders_global_title">All reminders</string>
+    <string name="reminders_global_desc">Controls scheduled background notifications on this device.</string>
+    <string name="reminders_permission_title">Notification permission needed</string>
+    <string name="reminders_permission_body">Allow Android notifications so scheduled compost reminders can alert you.</string>
+    <string name="reminders_permission_grant">Allow notifications</string>
+    <string name="reminders_presets_title">Quick add reminder</string>
+    <string name="reminders_list_title">Saved reminders</string>
+    <string name="reminders_empty">No recurring reminders scheduled yet. Use a preset above or tap Add reminder to get started.</string>
+    <string name="reminders_add_button">Add reminder</string>
+    <string name="reminders_test_button">Send test reminder</string>
+    <string name="reminders_schedule_meta">Every %1$d day(s) · %2$s</string>
+    <string name="reminders_next_meta">Next: %1$s</string>
+    <string name="reminders_dialog_create">Create reminder</string>
+    <string name="reminders_dialog_edit">Edit reminder</string>
+    <string name="reminders_title_label">Reminder title</string>
+    <string name="reminders_type_label">Reminder type</string>
+    <string name="reminders_frequency_label">Repeat every (days)</string>
+    <string name="reminders_frequency_helper">Between 1 and 90 days</string>
+    <string name="reminders_time_label">Reminder time</string>
+    <string name="reminders_notes_label">Notes (optional)</string>
+    <string name="reminders_save">Save reminder</string>
+    <string name="reminders_delete_title">Delete reminder?</string>
+    <string name="reminders_delete_message">This cancels its WorkManager schedule and removes it from this device.</string>
+    <string name="reminders_edit_desc">Edit reminder</string>
+    <string name="reminders_delete_desc">Delete reminder</string>
+    <string name="reminders_entry_card_title">Manage recurring reminders</string>
+    <string name="reminders_entry_card_active">%1$d active reminder(s)</string>
+    <string name="reminders_entry_card_body">Create, edit, pause and schedule turning, moisture, dry-material and maintenance alerts.</string>
+
     <!-- Settings screen -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Personalize the app and manage your data.</string>

@@ -20,6 +20,8 @@ import com.homemanagement.composting.domain.repository.SetupChecklistRepository
 import com.homemanagement.composting.domain.repository.UserSettingsRepository
 import com.homemanagement.composting.domain.repository.WasteRepository
 import com.homemanagement.composting.notifications.NotificationHelper
+import com.homemanagement.composting.notifications.ReminderScheduler
+import com.homemanagement.composting.notifications.WorkManagerReminderScheduler
 import com.homemanagement.composting.usecase.AddCompostBatchUseCase
 import com.homemanagement.composting.usecase.AddWasteEntryUseCase
 import com.homemanagement.composting.usecase.ClearWasteEntriesUseCase
@@ -145,4 +147,6 @@ class AppContainer(context: Context) {
         SetNotificationsEnabledUseCase(settingsRepository)
 
     val notificationHelper: NotificationHelper = NotificationHelper(appContext)
+
+    val reminderScheduler: ReminderScheduler = WorkManagerReminderScheduler(appContext)
 }

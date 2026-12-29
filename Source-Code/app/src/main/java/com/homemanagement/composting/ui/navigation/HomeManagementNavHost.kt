@@ -18,6 +18,7 @@ import com.homemanagement.composting.ui.screens.CompostingMethodsScreen
 import com.homemanagement.composting.ui.screens.CompostingSetupGuideScreen
 import com.homemanagement.composting.ui.screens.HomeScreen
 import com.homemanagement.composting.ui.screens.MaintenanceChecklistScreen
+import com.homemanagement.composting.ui.screens.RemindersScreen
 import com.homemanagement.composting.ui.screens.ReportsScreen
 import com.homemanagement.composting.ui.screens.SegregationScreen
 import com.homemanagement.composting.ui.screens.SettingsScreen
@@ -33,6 +34,7 @@ import com.homemanagement.composting.viewmodel.CompostSetupViewModel
 import com.homemanagement.composting.viewmodel.CompostingMethodsViewModel
 import com.homemanagement.composting.viewmodel.HomeViewModel
 import com.homemanagement.composting.viewmodel.MaintenanceChecklistViewModel
+import com.homemanagement.composting.viewmodel.RemindersViewModel
 import com.homemanagement.composting.viewmodel.ReportsViewModel
 import com.homemanagement.composting.viewmodel.SegregationViewModel
 import com.homemanagement.composting.viewmodel.SettingsViewModel
@@ -70,6 +72,11 @@ fun HomeManagementNavHost(
         factory = WasteReductionViewModel.factory(container)
     )
     val wasteReductionState by wasteReductionViewModel.uiState.collectAsStateWithLifecycle()
+
+    val remindersViewModel: RemindersViewModel = viewModel(
+        factory = RemindersViewModel.factory(container)
+    )
+    val remindersState by remindersViewModel.uiState.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
@@ -245,7 +252,36 @@ fun HomeManagementNavHost(
                 onSendTestNotification = settingsViewModel::sendTestNotification,
                 onClearAllWasteEntries = settingsViewModel::clearAllWasteEntries,
                 snackbarHostState = snackbarHostState,
-                onMessageShown = settingsViewModel::consumeMessage
+                onMessageShown = settingsViewModel::consumeMessage,
+                activeRemindersCount = remindersState.activeCount,
+                onOpenReminders = {
+                    navController.navigate(Routes.REMINDERS) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(route = Routes.REMINDERS) {
+            RemindersScreen(
+                uiState = remindersState,
+                onSetGlobalEnabled = remindersViewModel::setGlobalNotificationsEnabled,
+                onOpenCreateDialog = remindersViewModel::openCreateDialog,
+                onOpenEditDialog = remindersViewModel::openEditDialog,
+                onDismissEditorDialog = remindersViewModel::dismissEditorDialog,
+                onTitleChange = remindersViewModel::onTitleChange,
+                onPresetTypeSelected = remindersViewModel::onPresetTypeSelected,
+                onFrequencyChange = remindersViewModel::onFrequencyChange,
+                onTimeChanged = remindersViewModel::onTimeChanged,
+                onNotesChange = remindersViewModel::onNotesChange,
+                onSaveReminder = remindersViewModel::saveReminder,
+                onToggleReminderEnabled = remindersViewModel::toggleReminderEnabled,
+                onRequestDelete = remindersViewModel::requestDelete,
+                onDismissDelete = remindersViewModel::dismissDelete,
+                onConfirmDelete = remindersViewModel::confirmDelete,
+                onSendTestReminder = remindersViewModel::sendTestReminder,
+                snackbarHostState = snackbarHostState,
+                onMessageShown = remindersViewModel::consumeMessage
             )
         }
 
