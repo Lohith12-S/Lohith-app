@@ -189,7 +189,12 @@ fun HomeManagementNavHost(
                     navController.navigate(Routes.WASTE_REDUCTION) {
                         launchSingleTop = true
                     }
-                }
+                },
+                onPeriodSelected = reportsViewModel::onPeriodSelected,
+                onCustomStartDateSelected = reportsViewModel::onCustomStartDateSelected,
+                onCustomEndDateSelected = reportsViewModel::onCustomEndDateSelected,
+                onResetPeriod = reportsViewModel::resetToOverall,
+                onRetry = reportsViewModel::retry
             )
         }
 

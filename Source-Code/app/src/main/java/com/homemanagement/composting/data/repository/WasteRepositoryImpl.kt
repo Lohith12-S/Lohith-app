@@ -8,6 +8,7 @@ import com.homemanagement.composting.model.WasteAggregate
 import com.homemanagement.composting.model.WasteCategoryAggregate
 import com.homemanagement.composting.model.WasteEntry
 import com.homemanagement.composting.model.WasteEntryStatus
+import com.homemanagement.composting.model.WasteMethodAggregate
 import com.homemanagement.composting.model.WasteStatusAggregate
 import com.homemanagement.composting.model.WasteType
 import kotlinx.coroutines.flow.Flow
@@ -62,6 +63,66 @@ class WasteRepositoryImpl(
 
     override fun observeAggregateByStatus(): Flow<List<WasteStatusAggregate>> =
         wasteEntryDao.observeAggregateByStatus().map { rows ->
+            rows.map { row ->
+                WasteStatusAggregate(
+                    status = WasteEntryStatus.fromStoredValue(row.category),
+                    entryCount = row.entryCount,
+                    totalWeightKg = row.totalWeightKg,
+                    averageWeightKg = row.averageWeightKg
+                )
+            }
+        }
+
+    override fun observeAggregateInRange(startMillis: Long, endMillis: Long): Flow<WasteAggregate> =
+        wasteEntryDao.observeAggregateInRange(startMillis, endMillis)
+
+    override fun observeAggregateByCategoryInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteCategoryAggregate>> =
+        wasteEntryDao.observeAggregateByCategoryInRange(startMillis, endMillis).map { rows ->
+            rows.map { row ->
+                WasteCategoryAggregate(
+                    wasteType = WasteType.fromStoredValue(row.category),
+                    entryCount = row.entryCount,
+                    totalWeightKg = row.totalWeightKg,
+                    averageWeightKg = row.averageWeightKg
+                )
+            }
+        }
+
+    override fun observeAggregateByMethod(): Flow<List<WasteMethodAggregate>> =
+        wasteEntryDao.observeAggregateByMethod().map { rows ->
+            rows.map { row ->
+                WasteMethodAggregate(
+                    method = CompostingMethod.fromStoredValue(row.category),
+                    entryCount = row.entryCount,
+                    totalWeightKg = row.totalWeightKg,
+                    averageWeightKg = row.averageWeightKg
+                )
+            }
+        }
+
+    override fun observeAggregateByMethodInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteMethodAggregate>> =
+        wasteEntryDao.observeAggregateByMethodInRange(startMillis, endMillis).map { rows ->
+            rows.map { row ->
+                WasteMethodAggregate(
+                    method = CompostingMethod.fromStoredValue(row.category),
+                    entryCount = row.entryCount,
+                    totalWeightKg = row.totalWeightKg,
+                    averageWeightKg = row.averageWeightKg
+                )
+            }
+        }
+
+    override fun observeAggregateByStatusInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteStatusAggregate>> =
+        wasteEntryDao.observeAggregateByStatusInRange(startMillis, endMillis).map { rows ->
             rows.map { row ->
                 WasteStatusAggregate(
                     status = WasteEntryStatus.fromStoredValue(row.category),

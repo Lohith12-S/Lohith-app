@@ -468,13 +468,25 @@
     <string name="reduction_entry_card_no_pct">Est. reduction: —</string>
 
     <!-- Reports screen -->
-    <string name="reports_title">Waste reports</string>
-    <string name="reports_subtitle">A quick look at the waste you have logged.</string>
-    <string name="report_total_waste">Total waste</string>
-    <string name="report_total_entries">Total entries</string>
+    <string name="reports_title">Reports &amp; analytics</string>
+    <string name="reports_subtitle">Database-backed daily, weekly, monthly and overall analytics aggregated directly from Room.</string>
+    <string name="report_period_title">Report period</string>
+    <string name="report_from_date">From</string>
+    <string name="report_to_date">To</string>
+    <string name="report_reset_period">Overall</string>
+    <string name="report_total_waste">Total collected</string>
+    <string name="report_composted_waste">Successfully composted</string>
+    <string name="report_unconfirmed_waste">Unconfirmed waste</string>
+    <string name="report_disposed_waste">Recorded as disposed</string>
+    <string name="report_total_entries">Entry count</string>
     <string name="report_average_weight">Average per entry</string>
-    <string name="report_breakdown_title">Breakdown by waste type</string>
-    <string name="no_report_data">Log waste entries to see your reports.</string>
+    <string name="report_status_summary_title">Status summary</string>
+    <string name="report_breakdown_title">Category breakdown</string>
+    <string name="report_method_breakdown_title">Method breakdown</string>
+    <string name="no_report_data">Log waste entries to see your analytics and reports.</string>
+    <string name="no_report_data_in_range">No waste entries recorded for this period. Try another date range or log a new entry.</string>
+    <string name="report_error_title">Unable to load reports</string>
+    <string name="report_retry">Retry</string>
     <string name="report_entry_count">Entries: %1$d</string>
     <string name="report_share_percent">%1$d%% of total</string>
 

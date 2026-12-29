@@ -1,9 +1,11 @@
 package com.homemanagement.composting.domain.repository
 
+import com.homemanagement.composting.model.CompostingMethod
 import com.homemanagement.composting.model.WasteAggregate
 import com.homemanagement.composting.model.WasteCategoryAggregate
 import com.homemanagement.composting.model.WasteEntry
 import com.homemanagement.composting.model.WasteEntryStatus
+import com.homemanagement.composting.model.WasteMethodAggregate
 import com.homemanagement.composting.model.WasteStatusAggregate
 import com.homemanagement.composting.model.WasteType
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +87,116 @@ interface WasteRepository {
                         } else {
                             totalWeight / statusEntries.size
                         }
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<WasteStatusAggregate> { it.totalWeightKg }
+                        .thenBy { it.status.name }
+                )
+        }
+
+    fun observeAggregateInRange(startMillis: Long, endMillis: Long): Flow<WasteAggregate> =
+        observeEntries().map { entries ->
+            val scoped = entries.filter {
+                it.dateMillis >= startMillis && it.dateMillis < endMillis &&
+                    it.status != WasteEntryStatus.ARCHIVED
+            }
+            val totalWeight = scoped.sumOf { it.weightKg }
+            WasteAggregate(
+                entryCount = scoped.size,
+                totalWeightKg = totalWeight,
+                averageWeightKg = if (scoped.isEmpty()) 0.0 else totalWeight / scoped.size,
+                minWeightKg = scoped.minOfOrNull { it.weightKg } ?: 0.0,
+                maxWeightKg = scoped.maxOfOrNull { it.weightKg } ?: 0.0
+            )
+        }
+
+    fun observeAggregateByCategoryInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteCategoryAggregate>> =
+        observeEntries().map { entries ->
+            entries.filter {
+                it.dateMillis >= startMillis && it.dateMillis < endMillis &&
+                    it.status != WasteEntryStatus.ARCHIVED
+            }
+                .groupBy { it.wasteType }
+                .map { (wasteType, typeEntries) ->
+                    val totalWeight = typeEntries.sumOf { it.weightKg }
+                    WasteCategoryAggregate(
+                        wasteType = wasteType,
+                        entryCount = typeEntries.size,
+                        totalWeightKg = totalWeight,
+                        averageWeightKg = if (typeEntries.isEmpty()) 0.0 else totalWeight / typeEntries.size
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<WasteCategoryAggregate> { it.totalWeightKg }
+                        .thenBy { it.wasteType.name }
+                )
+        }
+
+    fun observeAggregateByMethod(): Flow<List<WasteMethodAggregate>> =
+        observeEntries().map { entries ->
+            entries.filter { it.status != WasteEntryStatus.ARCHIVED }
+                .groupBy { it.compostingMethod }
+                .map { (method, methodEntries) ->
+                    val totalWeight = methodEntries.sumOf { it.weightKg }
+                    WasteMethodAggregate(
+                        method = method,
+                        entryCount = methodEntries.size,
+                        totalWeightKg = totalWeight,
+                        averageWeightKg = if (methodEntries.isEmpty()) 0.0 else totalWeight / methodEntries.size
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<WasteMethodAggregate> { it.totalWeightKg }
+                        .thenBy { it.method.name }
+                )
+        }
+
+    fun observeAggregateByMethodInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteMethodAggregate>> =
+        observeEntries().map { entries ->
+            entries.filter {
+                it.dateMillis >= startMillis && it.dateMillis < endMillis &&
+                    it.status != WasteEntryStatus.ARCHIVED
+            }
+                .groupBy { it.compostingMethod }
+                .map { (method, methodEntries) ->
+                    val totalWeight = methodEntries.sumOf { it.weightKg }
+                    WasteMethodAggregate(
+                        method = method,
+                        entryCount = methodEntries.size,
+                        totalWeightKg = totalWeight,
+                        averageWeightKg = if (methodEntries.isEmpty()) 0.0 else totalWeight / methodEntries.size
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<WasteMethodAggregate> { it.totalWeightKg }
+                        .thenBy { it.method.name }
+                )
+        }
+
+    fun observeAggregateByStatusInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteStatusAggregate>> =
+        observeEntries().map { entries ->
+            entries.filter {
+                it.dateMillis >= startMillis && it.dateMillis < endMillis &&
+                    it.status != WasteEntryStatus.ARCHIVED
+            }
+                .groupBy { it.status }
+                .map { (status, statusEntries) ->
+                    val totalWeight = statusEntries.sumOf { it.weightKg }
+                    WasteStatusAggregate(
+                        status = status,
+                        entryCount = statusEntries.size,
+                        totalWeightKg = totalWeight,
+                        averageWeightKg = if (statusEntries.isEmpty()) 0.0 else totalWeight / statusEntries.size
                     )
                 }
                 .sortedWith(

@@ -64,6 +64,18 @@ interface WasteEntryDao {
     fun observeAggregate(): Flow<WasteAggregate>
 
     @Query(
+        "SELECT COUNT(*) AS entryCount, " +
+            "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
+            "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg, " +
+            "COALESCE(MIN(weightKg), 0.0) AS minWeightKg, " +
+            "COALESCE(MAX(weightKg), 0.0) AS maxWeightKg " +
+            "FROM waste_entries " +
+            "WHERE dateMillis >= :startMillis AND dateMillis < :endMillis " +
+            "AND status != 'ARCHIVED'"
+    )
+    fun observeAggregateInRange(startMillis: Long, endMillis: Long): Flow<WasteAggregate>
+
+    @Query(
         "SELECT wasteType AS category, COUNT(*) AS entryCount, " +
             "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
             "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg " +
@@ -73,6 +85,47 @@ interface WasteEntryDao {
     fun observeAggregateByCategory(): Flow<List<WasteGroupAggregate>>
 
     @Query(
+        "SELECT wasteType AS category, COUNT(*) AS entryCount, " +
+            "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
+            "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg " +
+            "FROM waste_entries " +
+            "WHERE dateMillis >= :startMillis AND dateMillis < :endMillis " +
+            "AND status != 'ARCHIVED' " +
+            "GROUP BY wasteType " +
+            "ORDER BY totalWeightKg DESC, category ASC"
+    )
+    fun observeAggregateByCategoryInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteGroupAggregate>>
+
+    @Query(
+        "SELECT compostingMethod AS category, COUNT(*) AS entryCount, " +
+            "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
+            "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg " +
+            "FROM waste_entries " +
+            "WHERE status != 'ARCHIVED' " +
+            "GROUP BY compostingMethod " +
+            "ORDER BY totalWeightKg DESC, category ASC"
+    )
+    fun observeAggregateByMethod(): Flow<List<WasteGroupAggregate>>
+
+    @Query(
+        "SELECT compostingMethod AS category, COUNT(*) AS entryCount, " +
+            "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
+            "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg " +
+            "FROM waste_entries " +
+            "WHERE dateMillis >= :startMillis AND dateMillis < :endMillis " +
+            "AND status != 'ARCHIVED' " +
+            "GROUP BY compostingMethod " +
+            "ORDER BY totalWeightKg DESC, category ASC"
+    )
+    fun observeAggregateByMethodInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteGroupAggregate>>
+
+    @Query(
         "SELECT status AS category, COUNT(*) AS entryCount, " +
             "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
             "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg " +
@@ -80,6 +133,21 @@ interface WasteEntryDao {
             "ORDER BY totalWeightKg DESC, category ASC"
     )
     fun observeAggregateByStatus(): Flow<List<WasteGroupAggregate>>
+
+    @Query(
+        "SELECT status AS category, COUNT(*) AS entryCount, " +
+            "COALESCE(SUM(weightKg), 0.0) AS totalWeightKg, " +
+            "COALESCE(AVG(weightKg), 0.0) AS averageWeightKg " +
+            "FROM waste_entries " +
+            "WHERE dateMillis >= :startMillis AND dateMillis < :endMillis " +
+            "AND status != 'ARCHIVED' " +
+            "GROUP BY status " +
+            "ORDER BY totalWeightKg DESC, category ASC"
+    )
+    fun observeAggregateByStatusInRange(
+        startMillis: Long,
+        endMillis: Long
+    ): Flow<List<WasteGroupAggregate>>
 
     @Query("SELECT COALESCE(SUM(weightKg), 0.0) FROM waste_entries WHERE status = :status")
     fun observeTotalWeightByStatus(status: String): Flow<Double>

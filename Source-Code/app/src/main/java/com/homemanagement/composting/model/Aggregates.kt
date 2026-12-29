@@ -43,6 +43,16 @@ data class WasteStatusAggregate(
 )
 
 /**
+ * Grouped waste totals keyed by the domain [CompostingMethod].
+ */
+data class WasteMethodAggregate(
+    val method: CompostingMethod,
+    val entryCount: Int,
+    val totalWeightKg: Double,
+    val averageWeightKg: Double
+)
+
+/**
  * Aggregate totals across all composting activities.
  */
 data class CompostActivityAggregate(
