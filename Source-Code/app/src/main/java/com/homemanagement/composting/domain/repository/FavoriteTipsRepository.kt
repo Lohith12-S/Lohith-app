@@ -9,4 +9,6 @@ interface FavoriteTipsRepository {
     val favoriteTipIds: Flow<Set<String>>
 
     suspend fun toggleFavorite(tipId: String)
+
+    suspend fun clearAll()
 }

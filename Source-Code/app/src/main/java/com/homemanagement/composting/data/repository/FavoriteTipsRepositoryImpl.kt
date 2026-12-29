@@ -44,6 +44,12 @@ class FavoriteTipsRepositoryImpl(
         }
     }
 
+    override suspend fun clearAll() {
+        context.favoriteTipsDataStore.edit { preferences ->
+            preferences.remove(FAVORITE_TIP_IDS_KEY)
+        }
+    }
+
     private companion object {
         val FAVORITE_TIP_IDS_KEY = stringSetPreferencesKey("favorite_tip_ids")
     }

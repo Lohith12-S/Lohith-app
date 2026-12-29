@@ -89,5 +89,9 @@ class TipsViewModelTest {
                 if (tipId in current) current - tipId else current + tipId
             }
         }
+
+        override suspend fun clearAll() {
+            ids.value = emptySet()
+        }
     }
 }

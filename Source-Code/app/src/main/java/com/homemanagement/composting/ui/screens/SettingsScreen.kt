@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -36,10 +39,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import com.homemanagement.composting.R
 import com.homemanagement.composting.model.AppSettings
+import com.homemanagement.composting.model.CompostingMethod
+import com.homemanagement.composting.model.CompostingMethodsGuideBundle
+import com.homemanagement.composting.model.MeasurementUnit
 import com.homemanagement.composting.model.ThemeMode
 import com.homemanagement.composting.ui.components.buttons.AppTextButton
 import com.homemanagement.composting.ui.components.buttons.OutlinedActionButton
@@ -63,10 +70,20 @@ fun SettingsScreen(
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier,
     activeRemindersCount: Int = 0,
-    onOpenReminders: () -> Unit = {}
+    onOpenReminders: () -> Unit = {},
+    onDefaultMethodSelected: (CompostingMethod) -> Unit = {},
+    onMeasurementUnitSelected: (MeasurementUnit) -> Unit = {},
+    onOpenMethodsGuide: () -> Unit = {},
+    onOpenSegregationGuide: () -> Unit = {},
+    onOpenSetupGuide: () -> Unit = {},
+    onOpenTips: () -> Unit = {},
+    onResetAllAppData: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
+    var showResetAllDialog by remember { mutableStateOf(false) }
+    var showHelpDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -122,6 +139,72 @@ fun SettingsScreen(
         )
     }
 
+    if (showResetAllDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetAllDialog = false },
+            title = { Text(text = stringResource(R.string.settings_reset_dialog_title)) },
+            text = {
+                Text(
+                    text = stringResource(R.string.settings_reset_dialog_message),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                AppTextButton(
+                    text = stringResource(R.string.settings_reset_confirm),
+                    onClick = {
+                        showResetAllDialog = false
+                        onResetAllAppData()
+                    }
+                )
+            },
+            dismissButton = {
+                AppTextButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = { showResetAllDialog = false }
+                )
+            }
+        )
+    }
+
+    if (showHelpDialog) {
+        AlertDialog(
+            onDismissRequest = { showHelpDialog = false },
+            title = { Text(text = stringResource(R.string.settings_help_dialog_title)) },
+            text = {
+                Text(
+                    text = stringResource(R.string.settings_help_dialog_body),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                AppTextButton(
+                    text = stringResource(android.R.string.ok),
+                    onClick = { showHelpDialog = false }
+                )
+            }
+        )
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            title = { Text(text = stringResource(R.string.settings_privacy_dialog_title)) },
+            text = {
+                Text(
+                    text = stringResource(R.string.settings_privacy_dialog_body),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                AppTextButton(
+                    text = stringResource(android.R.string.ok),
+                    onClick = { showPrivacyDialog = false }
+                )
+            }
+        )
+    }
+
     ResponsiveContent(
         modifier = modifier.fillMaxSize()
     ) {
@@ -149,6 +232,7 @@ fun SettingsScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             } else {
+                // Appearance & Preferences
                 SettingsSectionCard(title = stringResource(R.string.settings_appearance_title)) {
                     Text(
                         text = stringResource(R.string.settings_theme_label),
@@ -184,8 +268,55 @@ fun SettingsScreen(
                             )
                         }
                     }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Text(
+                        text = stringResource(R.string.settings_unit_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        MeasurementUnit.entries.forEach { unit ->
+                            FilterChip(
+                                selected = uiState.measurementUnit == unit,
+                                onClick = { onMeasurementUnitSelected(unit) },
+                                label = { Text(text = unit.displayName) }
+                            )
+                        }
+                    }
                 }
 
+                // Selected composting method
+                SettingsSectionCard(title = stringResource(R.string.settings_method_title)) {
+                    Text(
+                        text = stringResource(R.string.settings_method_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        CompostingMethodsGuideBundle.GUIDED_METHODS.forEach { method ->
+                            FilterChip(
+                                selected = uiState.selectedMethod == method,
+                                onClick = { onDefaultMethodSelected(method) },
+                                label = { Text(text = method.displayName) }
+                            )
+                        }
+                    }
+                    SecondaryButton(
+                        text = stringResource(R.string.settings_open_methods_guide),
+                        onClick = onOpenMethodsGuide,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = AppIcons.Compost
+                    )
+                }
+
+                // Notification controls
                 SettingsSectionCard(title = stringResource(R.string.settings_notifications_title)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -227,10 +358,63 @@ fun SettingsScreen(
                     )
                 }
 
+                // Help & Guides
+                SettingsSectionCard(title = stringResource(R.string.settings_help_title)) {
+                    Text(
+                        text = stringResource(R.string.settings_help_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        FilterChip(
+                            selected = false,
+                            onClick = onOpenSegregationGuide,
+                            label = { Text(text = stringResource(R.string.settings_help_open_segregation)) }
+                        )
+                        FilterChip(
+                            selected = false,
+                            onClick = onOpenSetupGuide,
+                            label = { Text(text = stringResource(R.string.settings_help_open_setup_guide)) }
+                        )
+                        FilterChip(
+                            selected = false,
+                            onClick = onOpenTips,
+                            label = { Text(text = stringResource(R.string.settings_help_open_tips)) }
+                        )
+                    }
+                    SecondaryButton(
+                        text = stringResource(R.string.settings_help_quick_button),
+                        onClick = { showHelpDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = AppIcons.Info
+                    )
+                }
+
+                // Privacy
+                SettingsSectionCard(title = stringResource(R.string.settings_privacy_title)) {
+                    Text(
+                        text = stringResource(R.string.settings_privacy_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    SecondaryButton(
+                        text = stringResource(R.string.settings_privacy_button),
+                        onClick = { showPrivacyDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = AppIcons.CheckCircle
+                    )
+                }
+
+                // Data Management & Full Reset
                 SettingsSectionCard(title = stringResource(R.string.settings_data_title)) {
                     Text(
                         text = stringResource(R.string.settings_clear_data_description),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedActionButton(
@@ -239,12 +423,44 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         icon = AppIcons.Delete
                     )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Text(
+                        text = stringResource(R.string.settings_reset_all_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_reset_all_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedActionButton(
+                        text = stringResource(R.string.settings_reset_all_button),
+                        onClick = { showResetAllDialog = true },
+                        enabled = !uiState.isResetting,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = AppIcons.RestartAlt
+                    )
                 }
 
+                // About Application
                 SettingsSectionCard(title = stringResource(R.string.settings_about_title)) {
                     Text(
                         text = stringResource(R.string.settings_version_label),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_about_tagline),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_about_disclaimer),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -294,14 +510,17 @@ private fun SettingsScreenPreview() {
                 settings = AppSettings(
                     themeMode = ThemeMode.SYSTEM,
                     notificationsEnabled = true
-                )
+                ),
+                selectedMethod = CompostingMethod.COMPOST_BIN,
+                measurementUnit = MeasurementUnit.KILOGRAMS
             ),
             onThemeModeSelected = {},
             onNotificationsEnabledChanged = {},
             onSendTestNotification = {},
             onClearAllWasteEntries = {},
             snackbarHostState = snackbarHostState,
-            onMessageShown = {}
+            onMessageShown = {},
+            activeRemindersCount = 2
         )
     }
 }

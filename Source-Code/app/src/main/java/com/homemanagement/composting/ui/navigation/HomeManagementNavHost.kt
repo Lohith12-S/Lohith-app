@@ -258,7 +258,30 @@ fun HomeManagementNavHost(
                     navController.navigate(Routes.REMINDERS) {
                         launchSingleTop = true
                     }
-                }
+                },
+                onDefaultMethodSelected = settingsViewModel::onDefaultMethodSelected,
+                onMeasurementUnitSelected = settingsViewModel::onMeasurementUnitSelected,
+                onOpenMethodsGuide = {
+                    navController.navigate(Routes.COMPOSTING_METHODS) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenSegregationGuide = {
+                    navController.navigate(Routes.SEGREGATION) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenSetupGuide = {
+                    navController.navigate(Routes.COMPOST_SETUP_GUIDE) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenTips = {
+                    navController.navigate(Routes.TIPS) {
+                        launchSingleTop = true
+                    }
+                },
+                onResetAllAppData = settingsViewModel::resetAllAppData
             )
         }
 
