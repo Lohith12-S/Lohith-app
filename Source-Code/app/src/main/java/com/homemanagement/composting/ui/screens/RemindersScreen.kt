@@ -92,7 +92,8 @@ fun RemindersScreen(
     onSendTestReminder: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onMessageShown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPermissionDenied: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var hasPermission by remember {
@@ -112,6 +113,8 @@ fun RemindersScreen(
         hasPermission = granted
         if (granted) {
             pendingActionAfterPermission?.invoke()
+        } else {
+            onPermissionDenied()
         }
         pendingActionAfterPermission = null
     }

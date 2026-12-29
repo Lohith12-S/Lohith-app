@@ -77,7 +77,8 @@ fun SettingsScreen(
     onOpenSegregationGuide: () -> Unit = {},
     onOpenSetupGuide: () -> Unit = {},
     onOpenTips: () -> Unit = {},
-    onResetAllAppData: () -> Unit = {}
+    onResetAllAppData: () -> Unit = {},
+    onNotificationPermissionDenied: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
@@ -90,6 +91,8 @@ fun SettingsScreen(
     ) { granted ->
         if (granted) {
             onNotificationsEnabledChanged(true)
+        } else {
+            onNotificationPermissionDenied()
         }
     }
 

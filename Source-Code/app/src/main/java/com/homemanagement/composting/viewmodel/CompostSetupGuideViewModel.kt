@@ -9,9 +9,11 @@ import com.homemanagement.composting.data.AppContainer
 import com.homemanagement.composting.domain.repository.SetupChecklistRepository
 import com.homemanagement.composting.model.CompostSetupStep
 import com.homemanagement.composting.usecase.GetCompostSetupGuideUseCase
+import com.homemanagement.composting.utils.safeSuspendRunCatching
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -36,7 +38,16 @@ class CompostSetupGuideViewModel(
             expandedStepId = currentExpanded,
             showResetDialog = resetVisible
         )
-    }.stateIn(
+    }
+        .catch {
+            emit(
+                CompostSetupGuideUiState(
+                    steps = steps,
+                    expandedStepId = steps.firstOrNull()?.id
+                )
+            )
+        }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = CompostSetupGuideUiState(
@@ -57,17 +68,21 @@ class CompostSetupGuideViewModel(
 
     fun toggleChecklistItem(itemId: String) {
         viewModelScope.launch {
-            checklistRepository.toggleItem(itemId)
+            safeSuspendRunCatching {
+                checklistRepository.toggleItem(itemId)
+            }
         }
     }
 
     fun toggleStepCompletion(step: CompostSetupStep) {
         val isCompleted = uiState.value.isStepCompleted(step)
         viewModelScope.launch {
-            checklistRepository.setStepCompleted(
-                itemIds = step.checklist.map { it.id },
-                completed = !isCompleted
-            )
+            safeSuspendRunCatching {
+                checklistRepository.setStepCompleted(
+                    itemIds = step.checklist.map { it.id },
+                    completed = !isCompleted
+                )
+            }
         }
     }
 
@@ -82,7 +97,9 @@ class CompostSetupGuideViewModel(
     fun confirmReset() {
         showResetDialog.value = false
         viewModelScope.launch {
-            checklistRepository.resetAll()
+            safeSuspendRunCatching {
+                checklistRepository.resetAll()
+            }
         }
     }
 

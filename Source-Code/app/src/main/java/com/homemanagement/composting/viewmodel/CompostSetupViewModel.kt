@@ -14,6 +14,7 @@ import com.homemanagement.composting.usecase.CompleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.DeleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,7 @@ class CompostSetupViewModel(
 
     private val form = MutableStateFlow(CompostSetupForm())
     private val isSaving = MutableStateFlow(false)
+    private val deletingBatchIds = MutableStateFlow<Set<Long>>(emptySet())
     private val message = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<CompostSetupUiState> = combine(
@@ -76,7 +78,7 @@ class CompostSetupViewModel(
             emit(
                 CompostSetupUiState(
                     isLoading = false,
-                    message = throwable.message ?: "Unable to load compost batches."
+                    message = throwable.toFriendlyMessage("Unable to load compost batches.")
                 )
             )
         }
@@ -110,16 +112,16 @@ class CompostSetupViewModel(
             current.binNameInput.trim().length > 40 -> "Bin name must be 40 characters or fewer."
             else -> null
         }
-        val capacityError = if (capacity == null || capacity !in 0.5..500.0) {
+        val capacityError = if (capacity == null || !capacity.isFinite() || capacity !in 0.5..500.0) {
             "Enter a capacity between 0.5 and 500 kg."
         } else {
             null
         }
         val todayStartMillis = DateUtils.startOfDayMillis(LocalDate.now())
-        val startDateError = if (current.startDateMillis > todayStartMillis) {
-            "Start date cannot be in the future."
-        } else {
-            null
+        val startDateError = when {
+            current.startDateMillis <= 0L -> "Select a valid start date."
+            current.startDateMillis > todayStartMillis -> "Start date cannot be in the future."
+            else -> null
         }
         if (nameError != null || capacityError != null || startDateError != null) {
             form.update {
@@ -201,7 +203,7 @@ class CompostSetupViewModel(
     fun confirmCompleteActiveBatch() {
         val batch = uiState.value.activeBatch ?: return
         val weight = form.value.compostedWeightInput.toDoubleOrNull()
-        if (weight == null || weight !in 0.01..500.0) {
+        if (weight == null || !weight.isFinite() || weight !in 0.01..500.0) {
             form.update {
                 it.copy(compostedWeightError = "Enter a weight between 0.01 and 500 kg.")
             }
@@ -236,12 +238,18 @@ class CompostSetupViewModel(
     }
 
     fun deleteBatch(batchId: Long) {
+        if (batchId <= 0L || batchId in deletingBatchIds.value) return
+        deletingBatchIds.update { it + batchId }
         viewModelScope.launch {
-            deleteCompostBatch(batchId)
-                .onSuccess { message.value = "Compost batch deleted." }
-                .onFailure { throwable ->
-                    message.value = throwable.message ?: "Could not delete compost batch."
-                }
+            try {
+                deleteCompostBatch(batchId)
+                    .onSuccess { message.value = "Compost batch deleted." }
+                    .onFailure { throwable ->
+                        message.value = throwable.toFriendlyMessage("Could not delete compost batch.")
+                    }
+            } finally {
+                deletingBatchIds.update { it - batchId }
+            }
         }
     }
 

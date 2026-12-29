@@ -21,9 +21,12 @@ import com.homemanagement.composting.usecase.ClearWasteEntriesUseCase
 import com.homemanagement.composting.usecase.GetAppSettingsUseCase
 import com.homemanagement.composting.usecase.SetNotificationsEnabledUseCase
 import com.homemanagement.composting.usecase.SetThemeModeUseCase
+import com.homemanagement.composting.utils.safeSuspendRunCatching
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -61,7 +64,16 @@ class SettingsViewModel(
             isResetting = resetting,
             message = currentMessage
         )
-    }.stateIn(
+    }
+        .catch { throwable ->
+            emit(
+                SettingsUiState(
+                    isLoading = false,
+                    message = throwable.toFriendlyMessage("Unable to load settings.")
+                )
+            )
+        }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = SettingsUiState()
@@ -69,20 +81,32 @@ class SettingsViewModel(
 
     fun onThemeModeSelected(themeMode: ThemeMode) {
         viewModelScope.launch {
-            setThemeMode(themeMode)
+            safeSuspendRunCatching {
+                setThemeMode(themeMode)
+            }.onFailure { throwable ->
+                message.value = throwable.toFriendlyMessage("Could not update theme preference.")
+            }
         }
     }
 
     fun onNotificationsEnabledChanged(enabled: Boolean) {
         viewModelScope.launch {
-            setNotificationsEnabled(enabled)
-            val reminders = reminderRepository?.observeReminders()?.first().orEmpty()
-            if (enabled) {
-                reminderScheduler?.rescheduleAll(reminders)
-            } else {
-                reminderScheduler?.cancelAll(reminders.map { it.id })
+            safeSuspendRunCatching {
+                setNotificationsEnabled(enabled)
+                val reminders = reminderRepository?.observeReminders()?.first().orEmpty()
+                if (enabled) {
+                    reminderScheduler?.rescheduleAll(reminders)
+                } else {
+                    reminderScheduler?.cancelAll(reminders.map { it.id })
+                }
+            }.onFailure { throwable ->
+                message.value = throwable.toFriendlyMessage("Could not update notification settings.")
             }
         }
+    }
+
+    fun reportNotificationPermissionDenied() {
+        message.value = "Notification permission denied. Enable it in system settings to receive reminders."
     }
 
     fun onDefaultMethodSelected(method: CompostingMethod) {
@@ -147,7 +171,7 @@ class SettingsViewModel(
         if (isResetting.value) return
         viewModelScope.launch {
             isResetting.value = true
-            runCatching {
+            safeSuspendRunCatching {
                 val reminderIds = reminderRepository?.observeReminders()?.first()?.map { it.id }.orEmpty()
                 reminderScheduler?.cancelAll(reminderIds)
                 clearWasteEntries().getOrThrow()
@@ -159,8 +183,8 @@ class SettingsViewModel(
                 userSettingsRepository.resetToDefaults()
             }.onSuccess {
                 message.value = "All app data cleared and preferences reset to defaults."
-            }.onFailure {
-                message.value = "Could not complete full reset. Please try again."
+            }.onFailure { throwable ->
+                message.value = throwable.toFriendlyMessage("Could not complete full reset. Please try again.")
             }
             isResetting.value = false
         }

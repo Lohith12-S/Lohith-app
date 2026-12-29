@@ -10,9 +10,12 @@ import com.homemanagement.composting.domain.repository.UserSettingsRepository
 import com.homemanagement.composting.model.CompostingMethod
 import com.homemanagement.composting.model.CompostingMethodsGuideBundle
 import com.homemanagement.composting.usecase.GetCompostingMethodsGuideUseCase
+import com.homemanagement.composting.utils.safeSuspendRunCatching
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,7 +47,18 @@ class CompostingMethodsViewModel(
             isSaving = saving,
             message = currentMessage
         )
-    }.stateIn(
+    }
+        .catch { throwable ->
+            emit(
+                CompostingMethodsUiState(
+                    guides = bundle.guides,
+                    comparisonRows = bundle.comparisonRows,
+                    acceptableWasteRows = bundle.acceptableWasteRows,
+                    message = throwable.toFriendlyMessage("Unable to load saved composting method.")
+                )
+            )
+        }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = CompostingMethodsUiState(
@@ -64,7 +78,7 @@ class CompostingMethodsViewModel(
         if (method !in CompostingMethodsGuideBundle.GUIDED_METHODS || isSaving.value) return
         viewModelScope.launch {
             isSaving.value = true
-            runCatching {
+            safeSuspendRunCatching {
                 userSettingsRepository.updateDefaultCompostingMethod(method)
             }.onSuccess {
                 activeDetailMethod.value = method
@@ -72,7 +86,7 @@ class CompostingMethodsViewModel(
                     ?: method.displayName
                 message.value = "Saved $label as your preferred composting method."
             }.onFailure { throwable ->
-                message.value = throwable.message ?: "Unable to save selected composting method."
+                message.value = throwable.toFriendlyMessage("Unable to save selected composting method.")
             }
             isSaving.value = false
         }

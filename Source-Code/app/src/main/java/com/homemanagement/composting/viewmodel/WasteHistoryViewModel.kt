@@ -15,6 +15,7 @@ import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetWasteEntriesUseCase
 import com.homemanagement.composting.usecase.UpdateWasteEntryUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +57,7 @@ class WasteHistoryViewModel(
     private val controls = MutableStateFlow(WasteHistoryControls())
     private val editForm = MutableStateFlow<WasteEntryEditForm?>(null)
     private val pendingDelete = MutableStateFlow<WasteEntry?>(null)
+    private val isDeleting = MutableStateFlow(false)
     private val message = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<WasteHistoryUiState> = combine(
@@ -85,7 +87,7 @@ class WasteHistoryViewModel(
             emit(
                 WasteHistoryUiState(
                     isLoading = false,
-                    errorMessage = throwable.message ?: "Unable to load waste history."
+                    errorMessage = throwable.toFriendlyMessage("Unable to load waste history.")
                 )
             )
         }
@@ -261,7 +263,7 @@ class WasteHistoryViewModel(
                     editForm.update {
                         it?.copy(
                             isSaving = false,
-                            saveError = throwable.message ?: "Could not update waste entry."
+                            saveError = throwable.toFriendlyMessage("Could not update waste entry.")
                         )
                     }
                 }
@@ -269,6 +271,7 @@ class WasteHistoryViewModel(
     }
 
     fun requestDelete(entry: WasteEntry) {
+        if (isDeleting.value) return
         pendingDelete.value = entry
     }
 
@@ -278,18 +281,24 @@ class WasteHistoryViewModel(
 
     fun confirmDelete() {
         val target = pendingDelete.value ?: return
+        if (isDeleting.value) return
         pendingDelete.value = null
+        isDeleting.value = true
         viewModelScope.launch {
-            deleteWasteEntry(target.id)
-                .onSuccess {
-                    if (editForm.value?.entryId == target.id) {
-                        editForm.value = null
+            try {
+                deleteWasteEntry(target.id)
+                    .onSuccess {
+                        if (editForm.value?.entryId == target.id) {
+                            editForm.value = null
+                        }
+                        message.value = "Waste entry deleted."
                     }
-                    message.value = "Waste entry deleted."
-                }
-                .onFailure { throwable ->
-                    message.value = throwable.message ?: "Could not delete waste entry."
-                }
+                    .onFailure { throwable ->
+                        message.value = throwable.toFriendlyMessage("Could not delete waste entry.")
+                    }
+            } finally {
+                isDeleting.value = false
+            }
         }
     }
 

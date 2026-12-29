@@ -21,6 +21,8 @@ import com.homemanagement.composting.usecase.AddCompostBatchUseCase
 import com.homemanagement.composting.usecase.DeleteCompostBatchUseCase
 import com.homemanagement.composting.usecase.GetCompostOverviewUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.safeSuspendRunCatching
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -119,7 +121,7 @@ class CompostProgressViewModel(
             emit(
                 CompostProgressUiState(
                     isLoading = false,
-                    errorMessage = throwable.message ?: "Unable to load compost progress."
+                    errorMessage = throwable.toFriendlyMessage("Unable to load compost progress.")
                 )
             )
         }
@@ -179,16 +181,16 @@ class CompostProgressViewModel(
             current.newCycleName.trim().length > 40 -> "Name must be 40 characters or fewer."
             else -> null
         }
-        val capacityError = if (capacity == null || capacity !in 0.5..500.0) {
+        val capacityError = if (capacity == null || !capacity.isFinite() || capacity !in 0.5..500.0) {
             "Enter a capacity between 0.5 and 500 kg."
         } else {
             null
         }
         val todayMillis = DateUtils.startOfDayMillis(todayProvider(), zoneId)
-        val dateError = if (current.newCycleStartDateMillis > todayMillis) {
-            "Start date cannot be in the future."
-        } else {
-            null
+        val dateError = when {
+            current.newCycleStartDateMillis <= 0L -> "Select a valid start date."
+            current.newCycleStartDateMillis > todayMillis -> "Start date cannot be in the future."
+            else -> null
         }
         if (nameError != null || capacityError != null || dateError != null) {
             dialogState.update {
@@ -300,7 +302,7 @@ class CompostProgressViewModel(
     ) {
         viewModelScope.launch {
             dialogState.update { it.copy(isSaving = true) }
-            runCatching {
+            safeSuspendRunCatching {
                 compostRepository.updateBatchStage(activeBatch.id, stage)
                 activityRepository.addActivity(
                     CompostActivity(
@@ -320,7 +322,7 @@ class CompostProgressViewModel(
                 dialogState.update {
                     it.copy(
                         isSaving = false,
-                        message = throwable.message ?: "Could not update composting stage."
+                        message = throwable.toFriendlyMessage("Could not update composting stage.")
                     )
                 }
             }
@@ -359,6 +361,10 @@ class CompostProgressViewModel(
         val activeBatch = uiState.value.overview.activeBatch ?: return
         val current = dialogState.value
         val todayMillis = DateUtils.startOfDayMillis(todayProvider(), zoneId)
+        if (current.turningDateMillis <= 0L) {
+            dialogState.update { it.copy(turningDateError = "Select a valid turning date.") }
+            return
+        }
         if (current.turningDateMillis > todayMillis) {
             dialogState.update { it.copy(turningDateError = "Turning date cannot be in the future.") }
             return
@@ -373,7 +379,7 @@ class CompostProgressViewModel(
 
         viewModelScope.launch {
             dialogState.update { it.copy(isSaving = true) }
-            runCatching {
+            safeSuspendRunCatching {
                 val latestTurn = maxOf(
                     activeBatch.lastTurnedDateMillis ?: current.turningDateMillis,
                     current.turningDateMillis
@@ -421,10 +427,11 @@ class CompostProgressViewModel(
 
     fun confirmResetCycle() {
         val activeBatch = uiState.value.overview.activeBatch ?: return
+        if (dialogState.value.isSaving) return
         dialogState.update { it.copy(showResetConfirmDialog = false, isSaving = true) }
 
         viewModelScope.launch {
-            runCatching {
+            safeSuspendRunCatching {
                 activityRepository.deleteActivitiesForBatch(activeBatch.id)
                 deleteCompostBatch(activeBatch.id).getOrThrow()
             }.onSuccess {
@@ -435,7 +442,7 @@ class CompostProgressViewModel(
                 dialogState.update {
                     it.copy(
                         isSaving = false,
-                        message = throwable.message ?: "Could not reset composting cycle."
+                        message = throwable.toFriendlyMessage("Could not reset composting cycle.")
                     )
                 }
             }

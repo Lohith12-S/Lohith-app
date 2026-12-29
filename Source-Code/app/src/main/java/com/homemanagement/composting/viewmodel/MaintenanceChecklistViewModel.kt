@@ -17,10 +17,13 @@ import com.homemanagement.composting.model.MaintenanceChecklistDefinition
 import com.homemanagement.composting.model.MaintenanceItemType
 import com.homemanagement.composting.usecase.GetMaintenanceChecklistUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.safeSuspendRunCatching
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -106,7 +109,17 @@ class MaintenanceChecklistViewModel(
             dialogDateError = currentOverlay.dialogDateError,
             pendingDeleteEntry = currentOverlay.pendingDeleteEntry
         )
-    }.stateIn(
+    }
+        .catch { throwable ->
+            emit(
+                MaintenanceChecklistUiState(
+                    isLoading = false,
+                    items = definitions.map { MaintenanceCheckStatus(definition = it) },
+                    message = throwable.toFriendlyMessage("Unable to load maintenance checklist.")
+                )
+            )
+        }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = MaintenanceChecklistUiState(
@@ -175,6 +188,10 @@ class MaintenanceChecklistViewModel(
         val activeBatch = uiState.value.activeBatch
         val todayMillis = DateUtils.startOfDayMillis(todayProvider(), zoneId)
 
+        if (current.dialogDateMillis <= 0L) {
+            overlay.update { it.copy(dialogDateError = "Select a valid check date.") }
+            return
+        }
         if (current.dialogStatus == CompostActivityStatus.COMPLETED && current.dialogDateMillis > todayMillis) {
             overlay.update { it.copy(dialogDateError = "Completed date cannot be in the future.") }
             return
@@ -189,7 +206,7 @@ class MaintenanceChecklistViewModel(
 
         viewModelScope.launch {
             overlay.update { it.copy(isSaving = true) }
-            runCatching {
+            safeSuspendRunCatching {
                 val now = System.currentTimeMillis()
                 val note = current.dialogNotes.trim().ifBlank {
                     if (current.dialogStatus == CompostActivityStatus.COMPLETED) {
@@ -311,9 +328,10 @@ class MaintenanceChecklistViewModel(
 
     fun confirmDelete() {
         val entry = overlay.value.pendingDeleteEntry ?: return
+        if (overlay.value.isSaving) return
         overlay.update { it.copy(pendingDeleteEntry = null, isSaving = true) }
         viewModelScope.launch {
-            runCatching {
+            safeSuspendRunCatching {
                 activityRepository.deleteActivityById(entry.id)
                 // Recalculate lastTurnedDateMillis cleanly if a turning record was deleted.
                 val activeBatch = uiState.value.activeBatch

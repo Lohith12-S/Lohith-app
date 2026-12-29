@@ -15,9 +15,12 @@ import com.homemanagement.composting.notifications.NotificationHelper
 import com.homemanagement.composting.notifications.ReminderScheduleCalculator
 import com.homemanagement.composting.notifications.ReminderScheduler
 import com.homemanagement.composting.utils.Constants
+import com.homemanagement.composting.utils.safeSuspendRunCatching
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -74,7 +77,16 @@ class RemindersViewModel(
             frequencyError = currentOverlay.frequencyError,
             pendingDeleteReminder = currentOverlay.pendingDeleteReminder
         )
-    }.stateIn(
+    }
+        .catch { throwable ->
+            emit(
+                RemindersUiState(
+                    isLoading = false,
+                    message = throwable.toFriendlyMessage("Unable to load reminders.")
+                )
+            )
+        }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = RemindersUiState()
@@ -82,15 +94,37 @@ class RemindersViewModel(
 
     fun setGlobalNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            userSettingsRepository.updateNotificationsEnabled(enabled)
-            val reminders = uiState.value.reminders
-            if (enabled) {
-                reminderScheduler.rescheduleAll(reminders)
-                overlay.update { it.copy(message = "Compost reminders enabled.") }
-            } else {
-                reminderScheduler.cancelAll(reminders.map { it.id })
-                overlay.update { it.copy(message = "Compost reminders paused.") }
+            safeSuspendRunCatching {
+                userSettingsRepository.updateNotificationsEnabled(enabled)
+                val reminders = uiState.value.reminders
+                if (enabled) {
+                    reminderScheduler.rescheduleAll(reminders)
+                } else {
+                    reminderScheduler.cancelAll(reminders.map { it.id })
+                }
+            }.onSuccess {
+                overlay.update {
+                    it.copy(
+                        message = if (enabled) {
+                            "Compost reminders enabled."
+                        } else {
+                            "Compost reminders paused."
+                        }
+                    )
+                }
+            }.onFailure { throwable ->
+                overlay.update {
+                    it.copy(message = throwable.toFriendlyMessage("Unable to update reminder settings."))
+                }
             }
+        }
+    }
+
+    fun reportPermissionDenied() {
+        overlay.update {
+            it.copy(
+                message = "Notifications permission denied. Enable it in system settings to receive reminders."
+            )
         }
     }
 
@@ -193,7 +227,7 @@ class RemindersViewModel(
 
         viewModelScope.launch {
             overlay.update { it.copy(isSaving = true) }
-            runCatching {
+            safeSuspendRunCatching {
                 val now = nowProvider()
                 val nextTrigger = ReminderScheduleCalculator.computeNextTriggerMillis(
                     hour = current.selectedHour,
@@ -268,7 +302,7 @@ class RemindersViewModel(
 
     fun toggleReminderEnabled(reminder: CompostReminder, enabled: Boolean) {
         viewModelScope.launch {
-            runCatching {
+            safeSuspendRunCatching {
                 reminderRepository.setReminderEnabled(reminder.id, enabled)
                 if (enabled && uiState.value.notificationsEnabled) {
                     val nextTrigger = ReminderScheduleCalculator.computeNextTriggerMillis(
@@ -284,7 +318,7 @@ class RemindersViewModel(
                 }
             }.onFailure { throwable ->
                 overlay.update {
-                    it.copy(message = throwable.message ?: "Unable to update reminder.")
+                    it.copy(message = throwable.toFriendlyMessage("Unable to update reminder."))
                 }
             }
         }
@@ -302,13 +336,13 @@ class RemindersViewModel(
         val target = overlay.value.pendingDeleteReminder ?: return
         overlay.update { it.copy(pendingDeleteReminder = null) }
         viewModelScope.launch {
-            runCatching {
+            safeSuspendRunCatching {
                 reminderScheduler.cancel(target.id)
                 reminderRepository.deleteReminderById(target.id)
             }.onSuccess {
                 overlay.update { it.copy(message = "Reminder deleted.") }
             }.onFailure { throwable ->
-                overlay.update { it.copy(message = throwable.message ?: "Unable to delete reminder.") }
+                overlay.update { it.copy(message = throwable.toFriendlyMessage("Unable to delete reminder.")) }
             }
         }
     }

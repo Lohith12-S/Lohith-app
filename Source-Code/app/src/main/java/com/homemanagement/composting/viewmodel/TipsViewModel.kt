@@ -10,9 +10,11 @@ import com.homemanagement.composting.domain.repository.FavoriteTipsRepository
 import com.homemanagement.composting.model.DailyTip
 import com.homemanagement.composting.model.TipCategory
 import com.homemanagement.composting.usecase.GetDailyTipUseCase
+import com.homemanagement.composting.utils.safeSuspendRunCatching
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -40,7 +42,11 @@ class TipsViewModel(
             selectedCategory = category,
             showFavoritesOnly = favoritesOnly
         )
-    }.stateIn(
+    }
+        .catch {
+            emit(TipsUiState(dailyTip = dailyTip, allTips = allTips))
+        }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = TipsUiState(dailyTip = dailyTip, allTips = allTips)
@@ -68,7 +74,9 @@ class TipsViewModel(
 
     fun toggleFavorite(tipId: String) {
         viewModelScope.launch {
-            favoriteTipsRepository.toggleFavorite(tipId)
+            safeSuspendRunCatching {
+                favoriteTipsRepository.toggleFavorite(tipId)
+            }
         }
     }
 

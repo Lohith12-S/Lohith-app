@@ -281,7 +281,8 @@ fun HomeManagementNavHost(
                         launchSingleTop = true
                     }
                 },
-                onResetAllAppData = settingsViewModel::resetAllAppData
+                onResetAllAppData = settingsViewModel::resetAllAppData,
+                onNotificationPermissionDenied = settingsViewModel::reportNotificationPermissionDenied
             )
         }
 
@@ -304,7 +305,8 @@ fun HomeManagementNavHost(
                 onConfirmDelete = remindersViewModel::confirmDelete,
                 onSendTestReminder = remindersViewModel::sendTestReminder,
                 snackbarHostState = snackbarHostState,
-                onMessageShown = remindersViewModel::consumeMessage
+                onMessageShown = remindersViewModel::consumeMessage,
+                onPermissionDenied = remindersViewModel::reportPermissionDenied
             )
         }
 

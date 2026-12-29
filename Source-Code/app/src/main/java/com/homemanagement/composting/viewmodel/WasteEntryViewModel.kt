@@ -14,6 +14,7 @@ import com.homemanagement.composting.usecase.AddWasteEntryUseCase
 import com.homemanagement.composting.usecase.DeleteWasteEntryUseCase
 import com.homemanagement.composting.usecase.GetWasteEntriesUseCase
 import com.homemanagement.composting.utils.DateUtils
+import com.homemanagement.composting.utils.toFriendlyMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ class WasteEntryViewModel(
     private val form = MutableStateFlow(WasteEntryForm())
     private val message = MutableStateFlow<String?>(null)
     private val isSaving = MutableStateFlow(false)
+    private val deletingIds = MutableStateFlow<Set<Long>>(emptySet())
 
     val uiState: StateFlow<WasteEntryUiState> = combine(
         getWasteEntries(),
@@ -70,7 +72,7 @@ class WasteEntryViewModel(
             emit(
                 WasteEntryUiState(
                     isLoading = false,
-                    message = throwable.message ?: "Unable to load waste entries."
+                    message = throwable.toFriendlyMessage("Unable to load waste entries.")
                 )
             )
         }
@@ -178,18 +180,24 @@ class WasteEntryViewModel(
                     }
                 }
                 .onFailure { throwable ->
-                    message.value = throwable.message ?: "Could not save waste entry."
+                    message.value = throwable.toFriendlyMessage("Could not save waste entry.")
                 }
         }
     }
 
     fun deleteEntry(entryId: Long) {
+        if (entryId <= 0L || entryId in deletingIds.value) return
+        deletingIds.update { it + entryId }
         viewModelScope.launch {
-            deleteWasteEntry(entryId)
-                .onSuccess { message.value = "Waste entry deleted." }
-                .onFailure { throwable ->
-                    message.value = throwable.message ?: "Could not delete waste entry."
-                }
+            try {
+                deleteWasteEntry(entryId)
+                    .onSuccess { message.value = "Waste entry deleted." }
+                    .onFailure { throwable ->
+                        message.value = throwable.toFriendlyMessage("Could not delete waste entry.")
+                    }
+            } finally {
+                deletingIds.update { it - entryId }
+            }
         }
     }
 
