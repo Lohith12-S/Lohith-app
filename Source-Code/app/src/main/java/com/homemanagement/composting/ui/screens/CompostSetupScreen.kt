@@ -77,7 +77,9 @@ fun CompostSetupScreen(
     modifier: Modifier = Modifier,
     setupGuideCompletedSteps: Int = 0,
     setupGuideTotalSteps: Int = 9,
-    onOpenSetupGuide: () -> Unit = {}
+    onOpenSetupGuide: () -> Unit = {},
+    preferredMethodName: String = "Compost bin",
+    onOpenMethods: () -> Unit = {}
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var pendingDeleteBatch by remember { mutableStateOf<CompostBatch?>(null) }
@@ -232,6 +234,11 @@ fun CompostSetupScreen(
                 completedSteps = setupGuideCompletedSteps,
                 totalSteps = setupGuideTotalSteps,
                 onOpenGuide = onOpenSetupGuide
+            )
+
+            CompostingMethodsEntryCard(
+                savedMethodName = preferredMethodName,
+                onOpenMethods = onOpenMethods
             )
 
             if (uiState.isLoading) {

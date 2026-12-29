@@ -13,6 +13,7 @@ import com.homemanagement.composting.data.AppContainer
 import com.homemanagement.composting.ui.screens.CompostGuideScreen
 import com.homemanagement.composting.ui.screens.CompostProgressScreen
 import com.homemanagement.composting.ui.screens.CompostSetupScreen
+import com.homemanagement.composting.ui.screens.CompostingMethodsScreen
 import com.homemanagement.composting.ui.screens.CompostingSetupGuideScreen
 import com.homemanagement.composting.ui.screens.HomeScreen
 import com.homemanagement.composting.ui.screens.ReportsScreen
@@ -25,6 +26,7 @@ import com.homemanagement.composting.viewmodel.CompostGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostProgressViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupGuideViewModel
 import com.homemanagement.composting.viewmodel.CompostSetupViewModel
+import com.homemanagement.composting.viewmodel.CompostingMethodsViewModel
 import com.homemanagement.composting.viewmodel.HomeViewModel
 import com.homemanagement.composting.viewmodel.ReportsViewModel
 import com.homemanagement.composting.viewmodel.SegregationViewModel
@@ -46,6 +48,12 @@ fun HomeManagementNavHost(
         factory = CompostSetupGuideViewModel.factory(container)
     )
     val setupGuideState by setupGuideViewModel.uiState.collectAsStateWithLifecycle()
+
+    val methodsViewModel: CompostingMethodsViewModel = viewModel(
+        factory = CompostingMethodsViewModel.factory(container)
+    )
+    val methodsState by methodsViewModel.uiState.collectAsStateWithLifecycle()
+    val preferredMethodName = methodsState.savedGuide?.title ?: methodsState.savedMethod.displayName
 
     NavHost(
         navController = navController,
@@ -145,6 +153,12 @@ fun HomeManagementNavHost(
                     navController.navigate(Routes.COMPOST_SETUP_GUIDE) {
                         launchSingleTop = true
                     }
+                },
+                preferredMethodName = preferredMethodName,
+                onOpenMethods = {
+                    navController.navigate(Routes.COMPOSTING_METHODS) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -202,7 +216,23 @@ fun HomeManagementNavHost(
                     navController.navigate(Routes.COMPOST_SETUP_GUIDE) {
                         launchSingleTop = true
                     }
+                },
+                preferredMethodName = preferredMethodName,
+                onOpenMethods = {
+                    navController.navigate(Routes.COMPOSTING_METHODS) {
+                        launchSingleTop = true
+                    }
                 }
+            )
+        }
+
+        composable(route = Routes.COMPOSTING_METHODS) {
+            CompostingMethodsScreen(
+                uiState = methodsState,
+                onInspectMethod = methodsViewModel::inspectMethod,
+                onSelectPreferredMethod = methodsViewModel::selectPreferredMethod,
+                snackbarHostState = snackbarHostState,
+                onMessageShown = methodsViewModel::consumeMessage
             )
         }
 

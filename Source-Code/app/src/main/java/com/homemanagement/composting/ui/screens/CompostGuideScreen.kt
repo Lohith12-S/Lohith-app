@@ -34,7 +34,9 @@ fun CompostGuideScreen(
     modifier: Modifier = Modifier,
     setupGuideCompletedSteps: Int = 0,
     setupGuideTotalSteps: Int = 9,
-    onOpenSetupGuide: () -> Unit = {}
+    onOpenSetupGuide: () -> Unit = {},
+    preferredMethodName: String = "Compost bin",
+    onOpenMethods: () -> Unit = {}
 ) {
     ResponsiveContent(
         modifier = modifier.fillMaxSize()
@@ -62,6 +64,11 @@ fun CompostGuideScreen(
                 completedSteps = setupGuideCompletedSteps,
                 totalSteps = setupGuideTotalSteps,
                 onOpenGuide = onOpenSetupGuide
+            )
+
+            CompostingMethodsEntryCard(
+                savedMethodName = preferredMethodName,
+                onOpenMethods = onOpenMethods
             )
 
             topics.forEach { topic ->

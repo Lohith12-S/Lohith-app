@@ -193,6 +193,38 @@
     <string name="segregation_habit_doubt_title">When in doubt, leave it out</string>
     <string name="segregation_habit_doubt_body">If it is oily, plastic, treated or chemical, keep it out of basic compost.</string>
 
+    <!-- Composting methods screen (Prompt 11) -->
+    <string name="methods_title">Composting methods</string>
+    <string name="methods_subtitle">Compare compost bin, bucket composting, vermicomposting and terrace composting, then save the method that fits your home.</string>
+    <string name="methods_saved_kicker">SAVED METHOD</string>
+    <string name="methods_saved_badge">Selected</string>
+    <string name="methods_use_this_button">Select this method</string>
+    <string name="methods_selected_button">Selected as preferred</string>
+    <string name="methods_selector_title">Choose a method to explore</string>
+    <string name="methods_selector_subtitle">Tap any method to view its full guide. Save your preferred option locally.</string>
+    <string name="methods_space_label">Space</string>
+    <string name="methods_effort_label">Effort</string>
+    <string name="methods_scale_label">Scale</string>
+    <string name="methods_conditions_title">Suitable conditions</string>
+    <string name="methods_materials_title">Materials needed</string>
+    <string name="methods_setup_title">Setup steps</string>
+    <string name="methods_maintenance_title">Maintenance</string>
+    <string name="methods_advantages_title">Advantages</string>
+    <string name="methods_limitations_title">Limitations</string>
+    <string name="methods_suitable_waste_title">Suitable waste</string>
+    <string name="methods_avoid_waste_title">Restrict or avoid</string>
+    <string name="methods_comparison_title">Method comparison</string>
+    <string name="methods_comparison_subtitle">Scroll horizontally to compare all four methods side by side.</string>
+    <string name="methods_comparison_attribute">Feature</string>
+    <string name="methods_acceptable_title">Acceptable waste differences</string>
+    <string name="methods_acceptable_subtitle">Not every method handles the same scraps equally. Here is how rules differ and why.</string>
+    <string name="methods_legend_suitable">Suitable</string>
+    <string name="methods_legend_limit">Limit</string>
+    <string name="methods_legend_avoid">Avoid</string>
+    <string name="methods_entry_card_title">Composting methods</string>
+    <string name="methods_entry_card_saved">Preferred: %1$s</string>
+    <string name="methods_entry_card_body">Compare bin, bucket, vermicomposting and terrace guides, acceptable waste rules and save your choice.</string>
+
     <!-- Composting setup guide screen (Prompt 10) -->
     <string name="setup_guide_title">Composting setup guide</string>
     <string name="setup_guide_subtitle">Follow these nine interactive steps to set up, maintain and harvest a healthy home compost pile.</string>

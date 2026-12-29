@@ -38,6 +38,7 @@ class NavigationDestinationsTest {
             Routes.SEGREGATION,
             Routes.COMPOST_SETUP,
             Routes.COMPOST_SETUP_GUIDE,
+            Routes.COMPOSTING_METHODS,
             Routes.PROGRESS,
             Routes.TIPS,
             Routes.WASTE_HISTORY
